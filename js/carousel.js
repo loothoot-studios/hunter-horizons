@@ -231,9 +231,9 @@
   function measureCardStep() {
     if (count > 0 && cardEls[0]) {
       var w = cardEls[0].offsetWidth;
-      cardStep = w > 0 ? w * 0.96 : 276;
+      cardStep = w > 0 ? w * 0.96 : 260;
     } else {
-      cardStep = 276;
+      cardStep = 260;
     }
   }
 
@@ -562,6 +562,8 @@
     e.preventDefault();
   }
 
+  var resizeObserver = null;
+
   function bindEvents() {
     if (eventsBound || !viewportEl) return;
     eventsBound = true;
@@ -578,6 +580,13 @@
     window.addEventListener('orientationchange', onViewportTransition, { passive: true });
     document.addEventListener('fullscreenchange', onViewportTransition, { passive: true });
     document.addEventListener('webkitfullscreenchange', onViewportTransition, { passive: true });
+
+    if (typeof window.ResizeObserver === 'function' && !resizeObserver) {
+      resizeObserver = new window.ResizeObserver(function () {
+        onResize();
+      });
+      resizeObserver.observe(viewportEl);
+    }
   }
 
   function init(tours, onSlideProgress, onStartHunt) {

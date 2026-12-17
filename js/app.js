@@ -253,8 +253,19 @@
     var hudMessages = {
       coins: 'Tienda de monedas próximamente',
       rubies: 'Tienda de rubíes próximamente',
-      settings: 'Ajustes disponibles próximamente'
+      settings: 'Ajustes disponibles próximamente',
+      camera: 'Cámara y repeticiones disponibles próximamente'
     };
+
+    var standingsBtn = document.getElementById('btn-league-standings');
+    if (standingsBtn) {
+      standingsBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        showToast('LIGA DE CAZADORES • PRÓXIMA TEMPORADA');
+      });
+    }
 
     var hudButtons = document.querySelectorAll('[data-hud-action]');
     for (var j = 0; j < hudButtons.length; j++) {

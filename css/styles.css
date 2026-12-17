@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AAA Metallic Hunting UI — 100% Landscape Mobile Lobby
+   AAA Gold-Steel Hunting UI — 16:9 Landscape Competitive Lobby
    ========================================================================== */
 
 *,
@@ -34,7 +34,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 2px solid #9cf024;
+  outline: 2px solid #ffd56b;
   outline-offset: 2px;
 }
 
@@ -71,32 +71,33 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   1. Top HUD Bar (Landscape)
+   1. Top HUD Bar (Gunmetal & Gold Trim)
    ========================================================================== */
 
 .top-hud {
-  min-height: clamp(36px, 11dvh, 44px);
-  height: calc(clamp(36px, 11dvh, 44px) + env(safe-area-inset-top, 0px));
+  min-height: clamp(34px, 9.5dvh, 42px);
+  height: calc(clamp(34px, 9.5dvh, 42px) + env(safe-area-inset-top, 0px));
   flex-shrink: 0;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: env(safe-area-inset-top, 0px) calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+  padding: env(safe-area-inset-top, 0px) calc(10px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px));
   position: relative;
-  z-index: 20;
+  z-index: 25;
   background-image:
     repeating-linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.025) 0 1px,
       transparent 1px 3px
     ),
-    linear-gradient(180deg, #3b536b 0%, #243649 48%, #162230 100%);
+    linear-gradient(180deg, #2b3846 0%, #19222d 50%, #0e141b 100%);
+  border-bottom: 1.5px solid #9c762b;
   box-shadow:
-    inset 0 1px 0 rgba(190, 225, 255, 0.35),
-    inset 0 -2px 0 rgba(7, 12, 18, 0.85),
-    0 4px 12px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 232, 175, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 4px 12px rgba(0, 0, 0, 0.62);
 }
 
 .hud-player {
@@ -108,22 +109,21 @@ button:focus-visible {
 
 .profile-avatar-wrap {
   position: relative;
-  width: clamp(26px, 7.5dvh, 34px);
-  height: clamp(26px, 7.5dvh, 34px);
+  width: clamp(24px, 6.8dvh, 32px);
+  height: clamp(24px, 6.8dvh, 32px);
   flex-shrink: 0;
 }
 
 .profile-avatar-frame {
   width: 100%;
   height: 100%;
-  border-radius: 7px;
-  border: 2px solid #9ab2c9;
+  border-radius: 6px;
+  border: 1.5px solid #d4a644;
   background: radial-gradient(circle at 50% 35%, #273f54 0%, #101b26 78%, #091119 100%);
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.7),
-    inset 0 0 0 1px #4c647d,
-    inset 0 2px 4px rgba(0, 0, 0, 0.85),
-    0 0 0 1px #0d1620;
+    0 2px 6px rgba(0, 0, 0, 0.78),
+    inset 0 0 0 1px rgba(255, 232, 170, 0.24),
+    inset 0 2px 4px rgba(0, 0, 0, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,8 +140,8 @@ button:focus-visible {
 }
 
 .profile-avatar-frame svg {
-  width: 82%;
-  height: 82%;
+  width: 84%;
+  height: 84%;
   display: block;
   position: relative;
   z-index: 1;
@@ -151,8 +151,8 @@ button:focus-visible {
   position: absolute;
   top: -4px;
   right: -5px;
-  min-width: 15px;
-  height: 15px;
+  min-width: 14px;
+  height: 14px;
   padding: 0 3px;
   border-radius: 999px;
   background: linear-gradient(180deg, #ff4b55 0%, #c81422 60%, #8f0812 100%);
@@ -161,7 +161,7 @@ button:focus-visible {
     0 2px 4px rgba(0, 0, 0, 0.8),
     inset 0 1px 0 rgba(255, 190, 195, 0.65);
   color: #ffffff;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -173,7 +173,7 @@ button:focus-visible {
 }
 
 .profile-name {
-  font-size: clamp(0.88rem, 2.8dvh, 1.08rem);
+  font-size: clamp(0.86rem, 2.6dvh, 1.04rem);
   font-weight: 800;
   letter-spacing: 0.03em;
   line-height: 1;
@@ -188,8 +188,8 @@ button:focus-visible {
 
 .hud-rank-badge {
   position: relative;
-  width: clamp(20px, 5.6dvh, 24px);
-  height: clamp(22px, 6.2dvh, 26px);
+  width: clamp(19px, 5.2dvh, 23px);
+  height: clamp(21px, 5.8dvh, 25px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -208,7 +208,7 @@ button:focus-visible {
 .hud-rank-num {
   position: relative;
   z-index: 1;
-  font-size: clamp(0.68rem, 2dvh, 0.78rem);
+  font-size: clamp(0.66rem, 1.9dvh, 0.76rem);
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -236,21 +236,21 @@ button:focus-visible {
   position: relative;
   display: flex;
   align-items: center;
-  height: clamp(24px, 6.8dvh, 30px);
-  min-width: 86px;
+  height: clamp(22px, 6.2dvh, 28px);
+  min-width: 84px;
   padding: 2px 21px 2px 3px;
   gap: 6px;
   border-radius: 6px;
-  background: linear-gradient(180deg, #0f1924 0%, #192737 100%);
-  border: 1px solid #4c647d;
+  background: linear-gradient(180deg, #0d141c 0%, #17222e 100%);
+  border: 1px solid #6b5a34;
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.85),
-    0 1px 0 rgba(190, 225, 255, 0.2);
+    inset 0 2px 5px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(255, 225, 160, 0.16);
 }
 
 .hud-plus-btn {
-  width: clamp(19px, 5.4dvh, 22px);
-  height: clamp(19px, 5.4dvh, 22px);
+  width: clamp(18px, 5dvh, 21px);
+  height: clamp(18px, 5dvh, 21px);
   flex-shrink: 0;
   border-radius: 4px;
   border: 1px solid #bfff5c;
@@ -260,7 +260,7 @@ button:focus-visible {
     0 2px 0 #1b4402,
     0 2px 4px rgba(0, 0, 0, 0.55);
   color: #ffffff;
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-weight: 900;
   line-height: 1;
   display: inline-flex;
@@ -283,7 +283,7 @@ button:focus-visible {
 .currency-value {
   flex: 1 1 auto;
   text-align: center;
-  font-size: clamp(0.84rem, 2.6dvh, 0.98rem);
+  font-size: clamp(0.82rem, 2.4dvh, 0.96rem);
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -300,8 +300,8 @@ button:focus-visible {
   right: -8px;
   top: 50%;
   transform: translateY(-50%);
-  width: clamp(22px, 6.4dvh, 26px);
-  height: clamp(22px, 6.4dvh, 26px);
+  width: clamp(21px, 6dvh, 25px);
+  height: clamp(21px, 6dvh, 25px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -318,32 +318,32 @@ button:focus-visible {
 .hud-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin-left: 2px;
 }
 
 .hud-icon-btn {
-  width: clamp(28px, 7.5dvh, 34px);
-  height: clamp(28px, 7.5dvh, 34px);
+  width: clamp(26px, 7dvh, 32px);
+  height: clamp(26px, 7dvh, 32px);
   flex-shrink: 0;
-  border-radius: 7px;
-  background: linear-gradient(180deg, #4b6d8f 0%, #2b445e 52%, #1a2c3e 100%);
-  border: 1px solid #6f94b8;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #3b4b5c 0%, #222e3b 52%, #131b24 100%);
+  border: 1px solid #967735;
   box-shadow:
-    inset 0 1px 0 rgba(210, 235, 255, 0.45),
-    0 2px 0 #0c1621,
+    inset 0 1px 0 rgba(255, 232, 175, 0.35),
+    0 2px 0 #0a0f15,
     0 3px 6px rgba(0, 0, 0, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #eaf4ff;
+  color: #f3e8cf;
   cursor: pointer;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 .hud-icon-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   display: block;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
@@ -351,8 +351,8 @@ button:focus-visible {
 .hud-icon-btn:active {
   transform: translateY(1px);
   box-shadow:
-    inset 0 1px 0 rgba(210, 235, 255, 0.3),
-    0 1px 0 #0c1621;
+    inset 0 1px 0 rgba(255, 232, 175, 0.25),
+    0 1px 0 #0a0f15;
 }
 
 #btn-fullscreen .icon-fs-expand {
@@ -373,7 +373,567 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   2. Center Horizontal Carousel Stage & Cards
+   2. Workspace Split (Vertical Left Sidebar + Main Column)
+   ========================================================================== */
+
+.lobby-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==========================================================================
+   2A. Vertical Left Sidebar
+   ========================================================================== */
+
+.sidebar-left {
+  width: calc(clamp(58px, 8.2vw, 74px) + env(safe-area-inset-left, 0px));
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 5px calc(5px + env(safe-area-inset-bottom, 0px)) calc(5px + env(safe-area-inset-left, 0px));
+  position: relative;
+  z-index: 20;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.02) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(90deg, #1b242f 0%, #111821 76%, #0c1218 100%);
+  border-right: 1.5px solid #96722d;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 224, 150, 0.2),
+    4px 0 14px rgba(0, 0, 0, 0.65);
+}
+
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.nav-tab {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 3px 2px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #253241 0%, #16202c 55%, #0f161f 100%);
+  border: 1px solid #3c4d5e;
+  box-shadow:
+    inset 0 1px 0 rgba(210, 230, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  cursor: pointer;
+  color: #b4c6d8;
+  transition: transform 0.08s ease, border-color 0.14s ease;
+}
+
+.nav-tab:active {
+  transform: scale(0.97);
+}
+
+.nav-tab__label {
+  font-size: clamp(0.52rem, 1.45dvh, 0.62rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.85),
+    0 3px 5px rgba(0, 0, 0, 0.65);
+}
+
+.nav-tab__icon-wrap {
+  position: relative;
+  width: 24px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-tab__icon-wrap > svg {
+  width: clamp(16px, 4.4dvh, 20px);
+  height: clamp(16px, 4.4dvh, 20px);
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.82));
+}
+
+.nav-tab--locked {
+  color: #7c8fa3;
+}
+
+.nav-tab--locked .nav-tab__icon-wrap > svg {
+  color: #8296ab;
+}
+
+.nav-tab__lock {
+  position: absolute;
+  right: -5px;
+  bottom: -2px;
+  background: #121b24;
+  border: 1px solid #96722d;
+  border-radius: 3px;
+  padding: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3d280;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.88);
+}
+
+.nav-tab__lock svg {
+  width: 8px;
+  height: 9px;
+  display: block;
+}
+
+.nav-tab--home.is-active {
+  background: linear-gradient(180deg, #624513 0%, #3d2a09 52%, #241703 100%);
+  border: 1.5px solid #ffd56b;
+  box-shadow:
+    0 0 12px rgba(255, 196, 56, 0.42),
+    inset 0 1px 0 rgba(255, 244, 192, 0.55),
+    inset 0 -1px 0 rgba(28, 16, 2, 0.85),
+    0 2px 6px rgba(0, 0, 0, 0.72);
+  color: #fff2c4;
+}
+
+.nav-tab--home.is-active .nav-tab__icon-wrap--home > svg {
+  color: #ffd56b;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 64, 0.65));
+}
+
+.nav-tab--home.is-active .nav-tab__label {
+  color: #ffd978;
+  font-weight: 900;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  30% {
+    transform: translate3d(4px, 0, 0);
+  }
+  45% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  60% {
+    transform: translate3d(3px, 0, 0);
+  }
+  75% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  90% {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.nav-tab.is-shaking {
+  animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.sidebar-cam-btn {
+  width: 100%;
+  height: clamp(28px, 8dvh, 36px);
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #324152 0%, #1c2632 55%, #111821 100%);
+  border: 1px solid #96722d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 175, 0.3),
+    0 2px 0 #080d12,
+    0 3px 6px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.sidebar-cam-btn svg {
+  width: 20px;
+  height: 16px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+
+.sidebar-cam-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 175, 0.2),
+    0 1px 0 #080d12;
+}
+
+/* ==========================================================================
+   2B. Main Content Column
+   ========================================================================== */
+
+.lobby-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* ==========================================================================
+   3. Tournament League Banner ("LIGA DE CAZADORES")
+   ========================================================================== */
+
+.league-banner {
+  height: clamp(52px, 16dvh, 72px);
+  flex-shrink: 0;
+  margin: 4px 10px 2px 10px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  position: relative;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr);
+  align-items: center;
+  gap: 8px;
+  background-image:
+    radial-gradient(circle at 7px 7px, #ffe49c 0 1.8px, #593b0a 2.5px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 7px) 7px, #ffe49c 0 1.8px, #593b0a 2.5px, transparent 3.2px),
+    radial-gradient(circle at 7px calc(100% - 7px), #ffe49c 0 1.8px, #593b0a 2.5px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #ffe49c 0 1.8px, #593b0a 2.5px, transparent 3.2px),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 206, 84, 0.16) 0%, transparent 62%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.02) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(180deg, #273341 0%, #17202b 48%, #0e141c 100%);
+  border: 1.5px solid #c99838;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 235, 165, 0.42),
+    inset 0 0 0 1px rgba(40, 26, 8, 0.85),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.75);
+}
+
+.league-wing {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(13, 20, 28, 0.86) 0%, rgba(9, 14, 20, 0.94) 100%);
+  border: 1px solid rgba(186, 140, 52, 0.42);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+.league-wing--left {
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+.league-star-badge {
+  width: clamp(22px, 6.2dvh, 28px);
+  height: clamp(22px, 6.2dvh, 28px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.league-star-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.league-stat-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.league-stat-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.league-stat-label {
+  font-size: clamp(0.6rem, 1.65dvh, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a7bacd;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.league-stat-rank {
+  font-size: clamp(0.84rem, 2.5dvh, 1.02rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffe073;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+}
+
+.league-stat-pts {
+  font-size: clamp(0.76rem, 2.2dvh, 0.92rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #4be8ff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* Center Crest */
+
+.league-crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 10px;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #3c2b0e 0%, #241906 55%, #140d03 100%);
+  border: 1.5px solid #e0af48;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 180, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.8);
+  position: relative;
+}
+
+.league-crest__emblem {
+  width: clamp(44px, 12dvh, 64px);
+  height: clamp(26px, 8dvh, 38px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.88));
+}
+
+.league-crest__emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.league-crest__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.league-title {
+  font-size: clamp(0.84rem, 2.6dvh, 1.12rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #ffe38a;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 #3a2300,
+    0 3px 6px rgba(0, 0, 0, 0.85);
+}
+
+.league-subbanner {
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b2836 0%, #0e161f 100%);
+  border: 1px solid #b58932;
+  font-size: clamp(0.5rem, 1.45dvh, 0.62rem);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: #f7d983;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+/* Right Wing */
+
+.league-wing--right {
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.league-right-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.league-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.league-timer__label {
+  font-size: clamp(0.52rem, 1.4dvh, 0.62rem);
+  font-weight: 700;
+  color: #a7bacd;
+}
+
+.league-timer__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: clamp(0.68rem, 1.95dvh, 0.82rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #4be8ff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.league-timer__value svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.league-rewards {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(24, 34, 46, 0.9);
+  border: 1px solid rgba(201, 152, 56, 0.45);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.league-rewards__chest {
+  width: 15px;
+  height: 13px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.league-rewards__vals {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(0.56rem, 1.55dvh, 0.68rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-coin {
+  color: #ffd54f;
+}
+
+.rw-coin::before {
+  content: '● ';
+  font-size: 0.75em;
+  color: #ffb914;
+}
+
+.rw-gem {
+  color: #ff6e88;
+}
+
+.rw-gem::before {
+  content: '◆ ';
+  font-size: 0.8em;
+  color: #ff2e58;
+}
+
+.rw-label {
+  color: #d6e2ef;
+  font-size: 0.88em;
+  letter-spacing: 0.03em;
+}
+
+.league-cta-btn {
+  width: 100%;
+  height: clamp(19px, 5.2dvh, 23px);
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffe27a 0%, #e09e1b 50%, #9c6205 100%);
+  border: 1px solid #fff0ad;
+  box-shadow:
+    0 2px 0 #4d2e02,
+    0 3px 6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.6rem, 1.7dvh, 0.72rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #211200;
+  text-shadow: 0 1px 0 rgba(255, 240, 175, 0.65);
+  white-space: nowrap;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.league-cta-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 #4d2e02,
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.league-cta-btn__shine {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 1px;
+  height: 45%;
+  border-radius: 4px 4px 10px 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.league-cta-btn > span:last-child {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   4. Center Horizontal Carousel Stage & Cards
    ========================================================================== */
 
 .carousel-stage {
@@ -384,7 +944,7 @@ button:focus-visible {
   justify-content: center;
   position: relative;
   overflow: hidden;
-  padding: 0 env(safe-area-inset-right, 0px) 4px env(safe-area-inset-left, 0px);
+  padding: 2px 6px;
 }
 
 .carousel-viewport,
@@ -413,9 +973,9 @@ button:focus-visible {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(260px, 44vw, 390px);
-  height: clamp(172px, 62dvh, 270px);
-  max-height: calc(100dvh - 102px);
+  width: clamp(244px, 38vw, 376px);
+  height: clamp(166px, 56dvh, 272px);
+  max-height: calc(100dvh - 165px);
   display: flex;
   flex-direction: column;
   transform-origin: center center;
@@ -425,7 +985,7 @@ button:focus-visible {
 .tour-card__tab {
   width: 48%;
   margin: 0 auto -1px;
-  height: 22px;
+  height: 21px;
   flex-shrink: 0;
   position: relative;
   z-index: 2;
@@ -437,20 +997,20 @@ button:focus-visible {
   background-image:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.45) 0%,
-      rgba(255, 255, 255, 0.14) 2px,
+      rgba(255, 232, 165, 0.5) 0%,
+      rgba(255, 232, 165, 0.16) 2px,
       transparent 4px
     ),
     linear-gradient(180deg, var(--tab-bg, #527394) 0%, var(--tab-dark, #26394c) 100%);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 
 .tour-card__tab-text {
-  font-size: clamp(0.68rem, 1.9dvh, 0.78rem);
+  font-size: clamp(0.66rem, 1.85dvh, 0.76rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: #fff6dc;
   line-height: 1;
   white-space: nowrap;
   text-shadow:
@@ -479,12 +1039,17 @@ button:focus-visible {
       var(--theme-mid, #374f68) 45%,
       var(--theme-dark, #192634) 100%
     );
+  border: 1px solid rgba(212, 170, 80, 0.45);
   box-shadow:
-    0 12px 26px rgba(0, 0, 0, 0.76),
-    0 0 0 1px rgba(255, 255, 255, 0.24) inset,
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 -2px 0 rgba(0, 0, 0, 0.55) inset;
+    0 12px 26px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 240, 195, 0.18) inset,
+    0 1px 0 rgba(255, 245, 210, 0.35) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.6) inset;
   overflow: hidden;
+}
+
+.tour-card.is-active .tour-card__body {
+  border-color: rgba(242, 198, 96, 0.75);
 }
 
 .tour-card__dim-overlay {
@@ -501,7 +1066,7 @@ button:focus-visible {
 /* Slim Single-Line Stats Strip */
 
 .tour-card__stats {
-  height: 25px;
+  height: 24px;
   flex-shrink: 0;
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -510,10 +1075,10 @@ button:focus-visible {
   padding: 2px 8px;
   background: linear-gradient(180deg, #16212d 0%, #0d141d 100%);
   border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(201, 152, 56, 0.32);
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.78),
-    0 1px 0 rgba(255, 255, 255, 0.12);
+    0 1px 0 rgba(255, 255, 255, 0.1);
   position: relative;
   z-index: 2;
 }
@@ -529,7 +1094,7 @@ button:focus-visible {
 }
 
 .tour-stat__label {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -538,7 +1103,7 @@ button:focus-visible {
 }
 
 .tour-stat--win .tour-stat__value {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #8af527;
@@ -548,7 +1113,7 @@ button:focus-visible {
 }
 
 .tour-stat--lose .tour-stat__value {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #ff4a56;
@@ -561,7 +1126,7 @@ button:focus-visible {
   position: relative;
   display: flex;
   align-items: center;
-  height: 18px;
+  height: 17px;
   padding-left: 9px;
   min-width: 0;
 }
@@ -571,8 +1136,8 @@ button:focus-visible {
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -589,10 +1154,10 @@ button:focus-visible {
 .tour-progress__bar {
   position: relative;
   width: 100%;
-  height: 14px;
+  height: 13px;
   border-radius: 999px;
   background: linear-gradient(180deg, #070b10 0%, #101923 100%);
-  border: 1px solid #354a60;
+  border: 1px solid #495e74;
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.9),
     0 1px 0 rgba(255, 255, 255, 0.12);
@@ -618,7 +1183,7 @@ button:focus-visible {
 .tour-progress__text {
   position: relative;
   z-index: 2;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
@@ -638,9 +1203,9 @@ button:focus-visible {
   width: 100%;
   border-radius: 8px;
   overflow: hidden;
-  border: 2px solid rgba(0, 0, 0, 0.65);
+  border: 2px solid rgba(0, 0, 0, 0.7);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 224, 150, 0.2),
     0 2px 6px rgba(0, 0, 0, 0.5);
   background: #0b141e;
 }
@@ -707,7 +1272,7 @@ button:focus-visible {
 }
 
 .tour-card__biome-kicker {
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -718,7 +1283,7 @@ button:focus-visible {
 }
 
 .tour-card__biome-name {
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -776,10 +1341,10 @@ button:focus-visible {
 }
 
 .tour-card__lock-oct-outer {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-  background: linear-gradient(145deg, #f0f6fc 0%, #99aec4 44%, #465a6e 100%);
+  background: linear-gradient(145deg, #fff2be 0%, #c8983b 48%, #5e420e 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -787,8 +1352,8 @@ button:focus-visible {
 }
 
 .tour-card__lock-oct-inner {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
   background: linear-gradient(160deg, #324354 0%, #18232e 55%, #0c1219 100%);
   display: flex;
@@ -806,8 +1371,8 @@ button:focus-visible {
 }
 
 .tour-card__lock-oct-inner svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   display: block;
   color: #ffffff;
   position: relative;
@@ -826,15 +1391,15 @@ button:focus-visible {
   gap: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(6, 12, 18, 0.78);
-  border: 1px solid rgba(255, 215, 110, 0.35);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  background: rgba(6, 12, 18, 0.82);
+  border: 1px solid rgba(255, 215, 110, 0.48);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.78);
   pointer-events: none;
   white-space: nowrap;
 }
 
 .tour-card__prize-label {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -851,15 +1416,15 @@ button:focus-visible {
 }
 
 .tour-card__prize-row svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   display: block;
   flex-shrink: 0;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
 }
 
 .tour-card__prize-amount {
-  font-size: clamp(0.98rem, 3.2dvh, 1.18rem);
+  font-size: clamp(0.94rem, 3dvh, 1.14rem);
   font-weight: 900;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -873,8 +1438,8 @@ button:focus-visible {
 /* Compact Landscape Card Footer */
 
 .tour-card__footer {
-  height: 38px;
-  min-height: 38px;
+  height: 36px;
+  min-height: 36px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -889,11 +1454,11 @@ button:focus-visible {
 }
 
 .tour-card__entry-fee {
-  height: 34px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 9px;
   border-radius: 7px;
   background: linear-gradient(180deg, #16222f 0%, #0d151e 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(201, 152, 56, 0.38);
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.78),
     0 1px 0 rgba(255, 255, 255, 0.1);
@@ -903,7 +1468,7 @@ button:focus-visible {
   gap: 5px;
   flex-shrink: 0;
   white-space: nowrap;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -915,7 +1480,7 @@ button:focus-visible {
 
 .tour-card__entry-fee strong {
   color: #ffe270;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 900;
 }
 
@@ -930,7 +1495,7 @@ button:focus-visible {
 .btn-start-hunt {
   flex: 1 1 auto;
   min-width: 0;
-  height: 34px;
+  height: 32px;
   border-radius: 8px;
   position: relative;
   overflow: hidden;
@@ -973,7 +1538,7 @@ button:focus-visible {
 .btn-start-hunt__title {
   position: relative;
   z-index: 1;
-  font-size: clamp(0.95rem, 2.8dvh, 1.1rem);
+  font-size: clamp(0.92rem, 2.7dvh, 1.08rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -987,10 +1552,10 @@ button:focus-visible {
 
 .tour-card__unlock-req {
   width: 100%;
-  height: 34px;
+  height: 32px;
   border-radius: 7px;
   background: linear-gradient(180deg, #16222f 0%, #0d151e 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(201, 152, 56, 0.34);
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.75),
     0 1px 0 rgba(255, 255, 255, 0.1);
@@ -1000,7 +1565,7 @@ button:focus-visible {
   justify-content: center;
   gap: 5px;
   padding: 0 10px;
-  font-size: clamp(10px, 1.5vw, 12px);
+  font-size: clamp(10px, 1.45vw, 12px);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1024,215 +1589,48 @@ button:focus-visible {
 .tour-card__unlock-num {
   color: #ffd34e;
   font-weight: 900;
-  font-size: clamp(11px, 1.65vw, 13px);
+  font-size: clamp(11px, 1.6vw, 13px);
   font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
-   3. Unified Bottom Dock (Nav Tabs + Chest Slots)
+   5. Bottom-Right Steel & Gold Chest Dock
    ========================================================================== */
 
-.bottom-dock {
-  min-height: clamp(44px, 13.5dvh, 54px);
-  height: calc(clamp(44px, 13.5dvh, 54px) + env(safe-area-inset-bottom, 0px));
+.bottom-dock-row {
   flex-shrink: 0;
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
-  padding: 0 calc(10px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(8px + env(safe-area-inset-left, 0px));
+  justify-content: flex-end;
+  padding: 2px 10px calc(5px + env(safe-area-inset-bottom, 0px));
   position: relative;
-  z-index: 20;
+  z-index: 15;
+}
+
+.chest-dock-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(clamp(54px, 8.2vw, 84px), 1fr));
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 9px;
   background-image:
+    radial-gradient(circle at 5px 5px, #ffe49c 0 1.4px, #4f3509 2px, transparent 2.6px),
+    radial-gradient(circle at calc(100% - 5px) 5px, #ffe49c 0 1.4px, #4f3509 2px, transparent 2.6px),
     repeating-linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.025) 0 1px,
       transparent 1px 3px
     ),
-    linear-gradient(180deg, #3b536b 0%, #243649 48%, #162230 100%);
-  border-top: 1px solid rgba(190, 225, 255, 0.35);
+    linear-gradient(180deg, #2b3846 0%, #18212c 52%, #0e141b 100%);
+  border: 1.5px solid #b58932;
   box-shadow:
-    inset 0 1px 0 rgba(190, 225, 255, 0.32),
-    inset 0 -2px 0 rgba(7, 12, 18, 0.85),
-    0 -4px 14px rgba(0, 0, 0, 0.55);
-}
-
-.bottom-nav {
-  flex: 1 1 58%;
-  min-width: 0;
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: end;
-  padding-bottom: 4px;
-}
-
-.nav-tab {
-  background: transparent;
-  border: none;
-  padding: 2px 2px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  position: relative;
-  cursor: pointer;
-  color: #c4d5e6;
-}
-
-.nav-tab__label {
-  font-size: clamp(0.56rem, 1.55dvh, 0.64rem);
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  text-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.85),
-    0 3px 6px rgba(0, 0, 0, 0.65);
-}
-
-.nav-tab--locked {
-  color: #8fa3b8;
-}
-
-.nav-tab__icon-wrap {
-  position: relative;
-  width: 26px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-tab__icon-wrap > svg {
-  width: 20px;
-  height: 20px;
-  display: block;
-  color: #8fa3b8;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.82));
-}
-
-.nav-tab__lock {
-  position: absolute;
-  right: -4px;
-  bottom: -2px;
-  background: #162230;
-  border: 1px solid #516a84;
-  border-radius: 3px;
-  padding: 1.5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #dce7f2;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
-}
-
-.nav-tab__lock svg {
-  width: 9px;
-  height: 9px;
-  display: block;
-}
-
-.nav-tab--home {
-  color: #ffffff;
-}
-
-.nav-home-orb {
-  width: clamp(38px, 10.5dvh, 46px);
-  height: clamp(38px, 10.5dvh, 46px);
-  margin-top: -14px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #b5f842 0%, #65ca0e 50%, #3d8c03 100%);
-  border: 2.5px solid #dce6f0;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.68),
-    inset 0 2px 3px rgba(255, 255, 255, 0.75),
-    0 0 0 1px #1e2d3d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.nav-home-orb svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-  color: #ffffff;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
-}
-
-.nav-tab--home:active .nav-home-orb {
-  transform: translateY(2px);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.65),
-    inset 0 2px 3px rgba(255, 255, 255, 0.6),
-    0 0 0 1px #1e2d3d;
-}
-
-.nav-tab--home .nav-tab__label {
-  font-size: clamp(0.6rem, 1.65dvh, 0.68rem);
-  font-weight: 900;
-  color: #ffffff;
-}
-
-@keyframes shake {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  15% {
-    transform: translate3d(-5px, 0, 0);
-  }
-  30% {
-    transform: translate3d(5px, 0, 0);
-  }
-  45% {
-    transform: translate3d(-4px, 0, 0);
-  }
-  60% {
-    transform: translate3d(4px, 0, 0);
-  }
-  75% {
-    transform: translate3d(-2px, 0, 0);
-  }
-  90% {
-    transform: translate3d(2px, 0, 0);
-  }
-}
-
-.nav-tab.is-shaking {
-  animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-
-.bottom-dock__divider {
-  width: 1px;
-  height: 68%;
-  flex-shrink: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(165, 205, 240, 0.35) 50%,
-    transparent 100%
-  );
-}
-
-.chest-slots {
-  flex: 1 1 42%;
-  min-width: 0;
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  align-items: center;
+    0 6px 16px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 232, 165, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.78);
 }
 
 .chest-slot {
-  height: clamp(34px, 9.5dvh, 42px);
+  height: clamp(32px, 9.2dvh, 40px);
   border-radius: 6px;
   background: linear-gradient(180deg, #1b1e17 0%, #10130e 100%);
   border: 1.5px solid #8c7648;
@@ -1243,21 +1641,21 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px;
+  padding: 2px;
   cursor: pointer;
   transition: transform 0.08s ease, border-color 0.14s ease;
 }
 
 .chest-slot:active {
   transform: translateY(1px);
-  border-color: #b5995d;
+  border-color: #ffd56b;
 }
 
 .chest-slot__inner {
   width: 100%;
   height: 100%;
   border-radius: 4px;
-  border: 1px dashed rgba(176, 154, 102, 0.28);
+  border: 1px dashed rgba(212, 174, 96, 0.32);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1269,16 +1667,16 @@ button:focus-visible {
 .chest-slot__lock {
   width: 10px;
   height: 11px;
-  color: #9c9278;
+  color: #c7a65c;
   display: block;
   flex-shrink: 0;
 }
 
 .chest-slot__label {
-  font-size: clamp(0.5rem, 1.4dvh, 0.58rem);
+  font-size: clamp(0.48rem, 1.35dvh, 0.56rem);
   font-weight: 800;
   line-height: 1;
-  color: #a89d80;
+  color: #b5a785;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   text-align: center;
@@ -1287,7 +1685,7 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   4. Matchmaking Modal (Landscape Compact)
+   6. Matchmaking Modal (Landscape Compact)
    ========================================================================== */
 
 .matchmaking-modal {
@@ -1331,11 +1729,11 @@ button:focus-visible {
       rgba(255, 255, 255, 0.02) 0 1px,
       transparent 1px 3px
     ),
-    linear-gradient(180deg, #2b3e52 0%, #172432 55%, #0f1722 100%);
-  border: 1.5px solid #597999;
+    linear-gradient(180deg, #273341 0%, #17202b 55%, #0e141c 100%);
+  border: 1.5px solid #c99838;
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 1px 0 rgba(255, 232, 165, 0.35),
     inset 0 -2px 0 rgba(0, 0, 0, 0.65);
 }
 
@@ -1357,7 +1755,7 @@ button:focus-visible {
     rgba(16, 32, 46, 0.92) 70%,
     #09121b 100%
   );
-  border: 2px solid #486a87;
+  border: 2px solid #b58932;
   box-shadow:
     inset 0 0 16px rgba(0, 0, 0, 0.85),
     0 0 0 3px rgba(10, 18, 26, 0.85),
@@ -1555,13 +1953,13 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   5. Locked Toast
+   7. Locked Toast
    ========================================================================== */
 
 .locked-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(clamp(44px, 13.5dvh, 54px) + 10px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(clamp(46px, 12dvh, 56px) + 10px + env(safe-area-inset-bottom, 0px));
   z-index: 250;
   transform: translate3d(-50%, 12px, 0);
   opacity: 0;
@@ -1606,7 +2004,7 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   6. Portrait Orientation Guard Overlay
+   8. Portrait Orientation Guard Overlay
    ========================================================================== */
 
 .rotate-overlay {
@@ -1640,11 +2038,11 @@ button:focus-visible {
         rgba(255, 255, 255, 0.025) 0 1px,
         transparent 1px 3px
       ),
-      linear-gradient(180deg, #2b3e52 0%, #172432 55%, #0f1722 100%);
-    border: 1.5px solid #597999;
+      linear-gradient(180deg, #273341 0%, #17202b 55%, #0e141c 100%);
+    border: 1.5px solid #c99838;
     box-shadow:
       0 22px 54px rgba(0, 0, 0, 0.88),
-      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      inset 0 1px 0 rgba(255, 232, 165, 0.35),
       inset 0 -2px 0 rgba(0, 0, 0, 0.68);
     display: flex;
     flex-direction: column;
@@ -1752,12 +2150,38 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   7. Ultra-Compact Landscape Heights (300px - 365px)
+   9. Compact Landscape & Narrow Width Refinements
    ========================================================================== */
 
+@media (max-width: 740px) {
+  .league-banner {
+    gap: 5px;
+    padding: 3px 7px;
+  }
+
+  .league-wing {
+    padding: 2px 5px;
+  }
+
+  .league-crest {
+    padding: 2px 6px;
+    gap: 5px;
+  }
+
+  .rw-label {
+    display: none;
+  }
+}
+
 @media (max-height: 365px) {
+  .league-banner {
+    height: clamp(46px, 15dvh, 56px);
+    margin: 2px 8px 1px;
+    padding: 3px 7px;
+  }
+
   .tour-card__tab {
-    height: 20px;
+    height: 19px;
   }
 
   .tour-card__body {
@@ -1766,59 +2190,61 @@ button:focus-visible {
   }
 
   .tour-card__stats {
-    height: 22px;
+    height: 21px;
     padding: 1px 6px;
   }
 
   .tour-card__footer {
-    height: 34px;
-    min-height: 34px;
+    height: 32px;
+    min-height: 32px;
   }
 
   .tour-card__entry-fee,
   .btn-start-hunt,
   .tour-card__unlock-req {
-    height: 31px;
+    height: 29px;
   }
 
   .tour-card__lock-oct-outer {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
   }
 
   .tour-card__lock-oct-inner {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .tour-card__lock-oct-inner svg {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
 
-  .nav-home-orb {
-    width: 34px;
-    height: 34px;
-    margin-top: -8px;
-  }
-
-  .nav-home-orb svg {
-    width: 19px;
-    height: 19px;
+  .chest-slot {
+    height: 30px;
   }
 }
 
-@media (max-height: 330px) {
+@media (max-height: 335px) {
+  .top-hud {
+    min-height: 32px;
+    height: calc(32px + env(safe-area-inset-top, 0px));
+  }
+
+  .league-banner {
+    height: 44px;
+  }
+
   .tour-card {
-    max-height: calc(100dvh - 88px);
+    max-height: calc(100dvh - 130px);
   }
 
   .tour-card__tab {
-    height: 18px;
+    height: 17px;
   }
 
   .tour-card__stats {
-    height: 20px;
+    height: 19px;
   }
 
   .tour-card__prize {
@@ -1827,24 +2253,25 @@ button:focus-visible {
   }
 
   .tour-card__footer {
-    height: 30px;
-    min-height: 30px;
+    height: 29px;
+    min-height: 29px;
   }
 
   .tour-card__entry-fee,
   .btn-start-hunt,
   .tour-card__unlock-req {
-    height: 28px;
+    height: 27px;
   }
 
-  .nav-home-orb {
-    width: 31px;
-    height: 31px;
-    margin-top: -6px;
+  .bottom-dock-row {
+    padding: 1px 8px calc(3px + env(safe-area-inset-bottom, 0px));
   }
 
-  .nav-home-orb svg {
-    width: 17px;
-    height: 17px;
+  .chest-dock-container {
+    padding: 3px 5px;
+  }
+
+  .chest-slot {
+    height: 26px;
   }
 }
