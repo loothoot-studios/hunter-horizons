@@ -3,7 +3,7 @@
 window.TOURS_DATA = [
   {
     id: 1,
-    title: 'RECORRIDO 1',
+    title: 'RESERVA 1',
     image: './assets/cards/tour_01.webp',
     biomeLabel: 'Valle Alpino',
     themeColors: {
@@ -16,18 +16,18 @@ window.TOURS_DATA = [
       skyMid: '#2a5634',
       groundDark: '#0c1910'
     },
-    win: '+4',
-    progress: 4,
-    maxProgress: 20,
+    win: '5',
+    progress: 5,
+    maxProgress: 25,
     lose: '-2',
-    prize: '100',
+    prize: '150',
     unlocked: true,
-    entryFee: 50,
+    entryFee: 75,
     unlockRemaining: 0
   },
   {
     id: 2,
-    title: 'RECORRIDO 2',
+    title: 'RESERVA 2',
     image: './assets/cards/tour_02.webp',
     biomeLabel: 'Bosque de Coníferas',
     themeColors: {
@@ -40,18 +40,18 @@ window.TOURS_DATA = [
       skyMid: '#1b4956',
       groundDark: '#07151b'
     },
-    win: '6',
+    win: '8',
     progress: 0,
-    maxProgress: 50,
-    lose: '-5',
-    prize: '200',
+    maxProgress: 60,
+    lose: '-4',
+    prize: '350',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 6
+    unlockRemaining: 10
   },
   {
     id: 3,
-    title: 'RECORRIDO 3',
+    title: 'RESERVA 3',
     image: './assets/cards/tour_03.webp',
     biomeLabel: 'Colinas Boreales',
     themeColors: {
@@ -64,18 +64,18 @@ window.TOURS_DATA = [
       skyMid: '#283573',
       groundDark: '#090c21'
     },
-    win: '9',
+    win: '12',
     progress: 0,
-    maxProgress: 100,
-    lose: '-7',
-    prize: '400',
+    maxProgress: 110,
+    lose: '-6',
+    prize: '750',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 26
+    unlockRemaining: 40
   },
   {
     id: 4,
-    title: 'RECORRIDO 4',
+    title: 'RESERVA 4',
     image: './assets/cards/tour_04.webp',
     biomeLabel: 'Llanura de Niebla',
     themeColors: {
@@ -88,18 +88,18 @@ window.TOURS_DATA = [
       skyMid: '#3b563c',
       groundDark: '#0e1710'
     },
-    win: '14',
+    win: '16',
     progress: 0,
-    maxProgress: 120,
-    lose: '-10',
-    prize: '1.6k',
+    maxProgress: 160,
+    lose: '-9',
+    prize: '2.5k',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 71
+    unlockRemaining: 100
   },
   {
     id: 5,
-    title: 'RECORRIDO 5',
+    title: 'RESERVA 5',
     image: './assets/cards/tour_05.webp',
     biomeLabel: 'Lago Glacial',
     themeColors: {
@@ -112,18 +112,18 @@ window.TOURS_DATA = [
       skyMid: '#183e75',
       groundDark: '#061021'
     },
-    win: '18',
+    win: '20',
     progress: 0,
-    maxProgress: 240,
-    lose: '-14',
-    prize: '6k',
+    maxProgress: 250,
+    lose: '-12',
+    prize: '8k',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 146
+    unlockRemaining: 200
   },
   {
     id: 6,
-    title: 'RECORRIDO 6',
+    title: 'RESERVA 6',
     image: './assets/cards/tour_06.webp',
     biomeLabel: 'Sabana Seca',
     themeColors: {
@@ -136,18 +136,18 @@ window.TOURS_DATA = [
       skyMid: '#6b431d',
       groundDark: '#1a0f05'
     },
-    win: '22',
+    win: '24',
     progress: 0,
-    maxProgress: 300,
-    lose: '-20',
-    prize: '20k',
+    maxProgress: 350,
+    lose: '-16',
+    prize: '25k',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 296
+    unlockRemaining: 380
   },
   {
     id: 7,
-    title: 'RECORRIDO 7',
+    title: 'RESERVA 7',
     image: './assets/cards/tour_07.webp',
     biomeLabel: 'Cañón Rojizo',
     themeColors: {
@@ -160,18 +160,18 @@ window.TOURS_DATA = [
       skyMid: '#63281d',
       groundDark: '#170805'
     },
-    win: '25',
+    win: '28',
     progress: 0,
-    maxProgress: 400,
-    lose: '-25',
-    prize: '60k',
+    maxProgress: 500,
+    lose: '-22',
+    prize: '80k',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 496
+    unlockRemaining: 620
   },
   {
     id: 8,
-    title: 'RECORRIDO 8',
+    title: 'RESERVA 8',
     image: './assets/cards/tour_08.webp',
     biomeLabel: 'Selva Alta',
     themeColors: {
@@ -184,18 +184,18 @@ window.TOURS_DATA = [
       skyMid: '#3f4f18',
       groundDark: '#0f1405'
     },
-    win: '28',
+    win: '32',
     progress: 0,
-    maxProgress: 600,
-    lose: '-30',
-    prize: '200k',
+    maxProgress: 650,
+    lose: '-28',
+    prize: '250k',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 796
+    unlockRemaining: 980
   },
   {
     id: 9,
-    title: 'RECORRIDO 9',
+    title: 'RESERVA 9',
     image: './assets/cards/tour_09.webp',
     biomeLabel: 'Cumbre Nevada',
     themeColors: {
@@ -208,18 +208,18 @@ window.TOURS_DATA = [
       skyMid: '#2c445c',
       groundDark: '#091017'
     },
-    win: '30',
+    win: '36',
     progress: 0,
-    maxProgress: 750,
+    maxProgress: 850,
     lose: '-34',
-    prize: '600k',
+    prize: '750k',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 1196
+    unlockRemaining: 1450
   },
   {
     id: 10,
-    title: 'RECORRIDO 10',
+    title: 'RESERVA 10',
     image: './assets/cards/tour_10.webp',
     biomeLabel: 'Pantano Ancestral',
     themeColors: {
@@ -232,18 +232,18 @@ window.TOURS_DATA = [
       skyMid: '#164d37',
       groundDark: '#04120c'
     },
-    win: '33',
+    win: '40',
     progress: 0,
-    maxProgress: 900,
-    lose: '-38',
-    prize: '2M',
+    maxProgress: 1050,
+    lose: '-40',
+    prize: '2.5M',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 1796
+    unlockRemaining: 2100
   },
   {
     id: 11,
-    title: 'RECORRIDO 11',
+    title: 'RESERVA 11',
     image: './assets/cards/tour_11.webp',
     biomeLabel: 'Tundra Ártica',
     themeColors: {
@@ -256,18 +256,18 @@ window.TOURS_DATA = [
       skyMid: '#3f6387',
       groundDark: '#0d1721'
     },
-    win: '36',
+    win: '45',
     progress: 0,
-    maxProgress: 1000,
-    lose: '-42',
-    prize: '6M',
+    maxProgress: 1250,
+    lose: '-46',
+    prize: '7.5M',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 2496
+    unlockRemaining: 2950
   },
   {
     id: 12,
-    title: 'RECORRIDO 12',
+    title: 'RESERVA 12',
     image: './assets/cards/tour_12.webp',
     biomeLabel: 'Reserva Legendaria',
     themeColors: {
@@ -280,13 +280,13 @@ window.TOURS_DATA = [
       skyMid: '#664810',
       groundDark: '#140e02'
     },
-    win: '39',
+    win: '50',
     progress: 0,
-    maxProgress: 1100,
-    lose: '-46',
-    prize: '20M',
+    maxProgress: 1500,
+    lose: '-52',
+    prize: '25M',
     unlocked: false,
     entryFee: null,
-    unlockRemaining: 3296
+    unlockRemaining: 3950
   }
 ];

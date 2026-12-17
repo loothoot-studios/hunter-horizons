@@ -148,7 +148,7 @@
       var footerHtml = tour.unlocked
         ? '<button type="button" class="btn-start-hunt" data-start-hunt="' + escapeHtml(tour.id) + '">' +
           '<span class="btn-start-hunt__shine" aria-hidden="true"></span>' +
-          '<span class="btn-start-hunt__title">INICIAR CAZA</span>' +
+          '<span class="btn-start-hunt__title">EXPEDICIÓN</span>' +
           '</button>' +
           '<div class="tour-card__entry-fee">' +
           '<span>CUOTA DE ENTRADA</span>' +
@@ -156,10 +156,10 @@
           '<strong>' + escapeHtml(tour.entryFee) + '</strong>' +
           '</div>'
         : '<div class="tour-card__unlock-req">' +
-          '<span>GANA</span>' +
+          '<span>CONSIGUE</span>' +
           '<strong class="tour-card__unlock-num">' + escapeHtml(tour.unlockRemaining) + '</strong>' +
           '<span class="tour-card__unlock-trophy" aria-hidden="true">' + MINI_TROPHY_SVG + '</span>' +
-          '<span>MÁS PARA DESBLOQUEAR</span>' +
+          '<span>PTS. DE RANGO PARA DESBLOQUEAR</span>' +
           '</div>';
 
       article.innerHTML =

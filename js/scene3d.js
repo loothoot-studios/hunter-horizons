@@ -29,11 +29,11 @@
   var currentParallax = 0.0;
   var targetParallax = 0.0;
   var camX = 0.0;
-  var camY = 11.2;
-  var camZ = 36.0;
+  var camY = 8.5;
+  var camZ = 25.0;
   var lookX = 0.0;
-  var lookY = 3.6;
-  var lookZ = -26.0;
+  var lookY = 4.5;
+  var lookZ = -28.0;
   var clampedProgress = 0.0;
   var lookAtTarget = null;
 
@@ -162,10 +162,10 @@
       depthWrite: false,
       fog: false,
       uniforms: {
-        uTopColor: { value: new THREE.Color(0x0b1826) },
-        uMidColor: { value: new THREE.Color(0x1c354c) },
-        uHorizonColor: { value: new THREE.Color(0x426273) },
-        uSunGlowColor: { value: new THREE.Color(0xdca26e) },
+        uTopColor: { value: new THREE.Color(0x5a89bd) },
+        uHorizonColor: { value: new THREE.Color(0xb9cfdd) },
+        uBaseColor: { value: new THREE.Color(0x88a6bc) },
+        uSunGlowColor: { value: new THREE.Color(0xfff1d6) },
         uSunDir: { value: sunDirection.clone().normalize() }
       },
       vertexShader: [
@@ -177,24 +177,22 @@
       ].join('\n'),
       fragmentShader: [
         'uniform vec3 uTopColor;',
-        'uniform vec3 uMidColor;',
         'uniform vec3 uHorizonColor;',
+        'uniform vec3 uBaseColor;',
         'uniform vec3 uSunGlowColor;',
         'uniform vec3 uSunDir;',
         'varying vec3 vDir;',
         'void main() {',
         '  vec3 dir = normalize(vDir);',
-        '  float h = clamp(dir.y, -0.25, 1.0);',
-        '  float midBlend = smoothstep(-0.03, 0.24, h);',
-        '  float topBlend = smoothstep(0.14, 0.72, h);',
-        '  vec3 col = mix(uHorizonColor, uMidColor, midBlend);',
-        '  col = mix(col, uTopColor, topBlend);',
+        '  float h = clamp(dir.y, -0.35, 1.0);',
+        '  float lowerBlend = smoothstep(-0.18, 0.02, h);',
+        '  float upperBlend = smoothstep(0.02, 0.62, h);',
+        '  vec3 col = mix(uBaseColor, uHorizonColor, lowerBlend);',
+        '  col = mix(col, uTopColor, upperBlend);',
         '  float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);',
-        '  float horizonBand = exp(-abs(h - 0.04) * 8.5);',
-        '  float hazeWarmth = pow(sunDot, 2.6) * horizonBand * 0.34;',
-        '  float halo = pow(sunDot, 12.0) * 0.28 + pow(sunDot, 72.0) * 0.36;',
-        '  float disc = smoothstep(0.9968, 0.9994, sunDot) * 0.52;',
-        '  col += uSunGlowColor * (hazeWarmth + halo + disc);',
+        '  float halo = pow(sunDot, 10.0) * 0.16 + pow(sunDot, 64.0) * 0.24;',
+        '  float disc = smoothstep(0.997, 0.9994, sunDot) * 0.35;',
+        '  col += uSunGlowColor * (halo + disc);',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'
       ].join('\n')
@@ -542,15 +540,15 @@
 
     clampedProgress = currentParallax < 0.0 ? 0.0 : (currentParallax > 1.0 ? 1.0 : currentParallax);
 
-    // Scenic camera pan along X (-9.5..9.5) with gentle breathing sine drift
-    camX = -9.5 + 19.0 * currentParallax + Math.sin(elapsed * 0.28) * 0.65;
-    camY = 11.2 + Math.cos(elapsed * 0.21) * 0.35 + (currentParallax - 0.5) * 0.65;
-    camZ = 36.0 - Math.sin(clampedProgress * 3.14159265) * 3.0 + Math.sin(elapsed * 0.17) * 0.35;
+    // Scenic camera pan clamped to [-5.5, +5.5] with gentle breathing drift
+    camX = clamp(-5.5 + 11.0 * clampedProgress + Math.sin(elapsed * 0.28) * 0.35, -5.5, 5.5);
+    camY = 8.5 + Math.cos(elapsed * 0.21) * 0.25;
+    camZ = 25.0 - Math.sin(clampedProgress * 3.14159265) * 1.8 + Math.sin(elapsed * 0.17) * 0.25;
     camera.position.set(camX, camY, camZ);
 
-    lookX = -2.2 + 4.4 * currentParallax + Math.sin(elapsed * 0.19) * 0.32;
-    lookY = 3.6 + Math.cos(elapsed * 0.15) * 0.18;
-    lookZ = -26.0;
+    lookX = clamp(-1.8 + 3.6 * clampedProgress + Math.sin(elapsed * 0.19) * 0.18, -1.8, 1.8);
+    lookY = 4.5 + Math.cos(elapsed * 0.15) * 0.14;
+    lookZ = -28.0;
     lookAtTarget.set(lookX, lookY, lookZ);
     camera.lookAt(lookAtTarget);
 
@@ -639,8 +637,22 @@
 
           model.traverse(function (child) {
             if (child && child.isMesh) {
-              child.castShadow = true;
-              child.receiveShadow = true;
+              child.castShadow = false;
+              child.receiveShadow = false;
+              var hasVertexColors = !!(child.geometry && child.geometry.attributes && child.geometry.attributes.color);
+              if (hasVertexColors && child.material) {
+                if (Array.isArray(child.material)) {
+                  for (var m = 0; m < child.material.length; m++) {
+                    if (child.material[m]) {
+                      child.material[m].vertexColors = true;
+                      child.material[m].needsUpdate = true;
+                    }
+                  }
+                } else {
+                  child.material.vertexColors = true;
+                  child.material.needsUpdate = true;
+                }
+              }
             }
           });
 
@@ -728,41 +740,31 @@
     renderer.setPixelRatio(Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1.75));
     renderer.setSize(dims.width, dims.height, dims.updateStyle);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
     renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = false;
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1826);
-    scene.fog = new THREE.FogExp2(0x16293a, 0.0115);
+    scene.background = new THREE.Color(0x88a6bc);
+    scene.fog = new THREE.FogExp2(0x88a6bc, 0.0072);
 
     camera = new THREE.PerspectiveCamera(44, dims.width / Math.max(1, dims.height), 0.5, 320);
-    camera.position.set(0, 11.2, 36.0);
-    lookAtTarget = new THREE.Vector3(0, 3.6, -26.0);
+    camera.position.set(0, 8.5, 25.0);
+    lookAtTarget = new THREE.Vector3(0, 4.5, -28.0);
     camera.lookAt(lookAtTarget);
 
-    // Atmospheric twilight lighting
-    var hemiLight = new THREE.HemisphereLight(0x7fb2d9, 0x16241d, 0.85);
+    // Daytime alpine lighting (no shadow maps for locked 60 FPS on mobile)
+    var hemiLight = new THREE.HemisphereLight(0xd4e7f7, 0x3b4d2a, 1.15);
     scene.add(hemiLight);
 
-    var warmSunLight = new THREE.DirectionalLight(0xffdcb4, 1.35);
-    warmSunLight.position.set(46, 22, -62);
-    warmSunLight.castShadow = true;
-    warmSunLight.shadow.mapSize.width = 1024;
-    warmSunLight.shadow.mapSize.height = 1024;
-    warmSunLight.shadow.camera.near = 10;
-    warmSunLight.shadow.camera.far = 190;
-    warmSunLight.shadow.camera.left = -58;
-    warmSunLight.shadow.camera.right = 58;
-    warmSunLight.shadow.camera.top = 58;
-    warmSunLight.shadow.camera.bottom = -58;
-    warmSunLight.shadow.bias = -0.0005;
-    warmSunLight.shadow.normalBias = 0.04;
+    var warmSunLight = new THREE.DirectionalLight(0xfff1d6, 1.45);
+    warmSunLight.position.set(42, 48, 30);
+    warmSunLight.castShadow = false;
     scene.add(warmSunLight);
 
-    var coolRimLight = new THREE.DirectionalLight(0x6da6d9, 0.55);
-    coolRimLight.position.set(-44, 30, -36);
+    var coolRimLight = new THREE.DirectionalLight(0x8cb8e0, 0.45);
+    coolRimLight.position.set(-38, 28, -25);
+    coolRimLight.castShadow = false;
     scene.add(coolRimLight);
 
     // Sky dome & atmospheric drifting particles remain active for both fallback and GLB scenes
