@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Wild Hunt — Inicio</title>
+  <meta name="description" content="Wild Hunt: pantalla principal de recorridos de caza, trofeos, cofres y búsqueda de rival.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell" id="app-shell">
+    <header class="top-hud" id="top-hud">
+      <div class="hud-currencies">
+        <div class="currency-pill currency-pill--coins">
+          <button type="button" class="hud-plus-btn" data-hud-action="coins" aria-label="Añadir monedas">+</button>
+          <span class="currency-value">1,194</span>
+          <span class="currency-icon currency-icon--coin" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="coin-rim-grad" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF4B0"/>
+                  <stop offset="45%" stop-color="#F7B724"/>
+                  <stop offset="100%" stop-color="#9A5903"/>
+                </linearGradient>
+                <radialGradient id="coin-face-grad" cx="38%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#FFE87A"/>
+                  <stop offset="55%" stop-color="#EEA212"/>
+                  <stop offset="100%" stop-color="#A85D05"/>
+                </radialGradient>
+                <linearGradient id="coin-emblem-grad" x1="12" y1="8" x2="24" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF8CC"/>
+                  <stop offset="100%" stop-color="#D98307"/>
+                </linearGradient>
+              </defs>
+              <circle cx="18" cy="18" r="16.5" fill="url(#coin-rim-grad)" stroke="#6B3A00" stroke-width="1.2"/>
+              <circle cx="18" cy="18" r="13.2" fill="url(#coin-face-grad)" stroke="#FFF2A6" stroke-opacity="0.65" stroke-width="0.9"/>
+              <circle cx="18" cy="18" r="11" fill="none" stroke="#8C4B00" stroke-opacity="0.45" stroke-width="0.9"/>
+              <path d="M18 8.8L19.6 12.6L23.5 11.4L21.5 15L24.8 17.5L20.7 18.4L21.8 22.4L18 20.1L14.2 22.4L15.3 18.4L11.2 17.5L14.5 15L12.5 11.4L16.4 12.6L18 8.8Z" fill="#783D00" fill-opacity="0.45" transform="translate(0 0.9)"/>
+              <path d="M18 8.8L19.6 12.6L23.5 11.4L21.5 15L24.8 17.5L20.7 18.4L21.8 22.4L18 20.1L14.2 22.4L15.3 18.4L11.2 17.5L14.5 15L12.5 11.4L16.4 12.6L18 8.8Z" fill="url(#coin-emblem-grad)"/>
+              <path d="M12.2 11.2C10.5 9.8 9.8 8 10.6 6.2M23.8 11.2C25.5 9.8 26.2 8 25.4 6.2" stroke="url(#coin-emblem-grad)" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="13" cy="10" rx="4.5" ry="2" transform="rotate(-32 13 10)" fill="#FFFFFF" fill-opacity="0.35"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="currency-pill currency-pill--rubies">
+          <button type="button" class="hud-plus-btn" data-hud-action="rubies" aria-label="Añadir rubíes">+</button>
+          <span class="currency-value">31</span>
+          <span class="currency-icon currency-icon--ruby" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ruby-base-grad" x1="6" y1="3" x2="30" y2="33" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF5C7C"/>
+                  <stop offset="50%" stop-color="#D90F38"/>
+                  <stop offset="100%" stop-color="#6E0218"/>
+                </linearGradient>
+                <linearGradient id="ruby-table-grad" x1="12" y1="10" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FF9EB2"/>
+                  <stop offset="50%" stop-color="#F5224D"/>
+                  <stop offset="100%" stop-color="#B0072B"/>
+                </linearGradient>
+              </defs>
+              <polygon points="18,2 31,9.5 31,26.5 18,34 5,26.5 5,9.5" fill="url(#ruby-base-grad)" stroke="#4D0010" stroke-width="1.2"/>
+              <polygon points="18,2 31,9.5 23.5,13 18,9.5" fill="#FF6E8B"/>
+              <polygon points="18,2 18,9.5 12.5,13 5,9.5" fill="#FFB8C6"/>
+              <polygon points="5,9.5 12.5,13 12.5,23 5,26.5" fill="#EB1C46"/>
+              <polygon points="31,9.5 31,26.5 23.5,23 23.5,13" fill="#B5092D"/>
+              <polygon points="5,26.5 12.5,23 18,26.5 18,34" fill="#9E0524"/>
+              <polygon points="31,26.5 18,34 18,26.5 23.5,23" fill="#6E0218"/>
+              <polygon points="18,9.5 23.5,13 23.5,23 18,26.5 12.5,23 12.5,13" fill="url(#ruby-table-grad)" stroke="#FFC7D2" stroke-opacity="0.65" stroke-width="0.7"/>
+              <polygon points="10.5,8 14,9.8 11.4,11.6" fill="#FFFFFF" fill-opacity="0.82"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <button type="button" class="hud-mail-btn" data-hud-action="mail" aria-label="Buzón de correo">
+        <svg viewBox="0 0 32 24" width="28" height="21" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mail-body-grad" x1="2" y1="2" x2="30" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F1F5F9"/>
+              <stop offset="55%" stop-color="#B9C4D1"/>
+              <stop offset="100%" stop-color="#7B8898"/>
+            </linearGradient>
+            <linearGradient id="mail-flap-grad" x1="16" y1="2" x2="16" y2="14" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="2" width="29" height="20" rx="3" fill="url(#mail-body-grad)" stroke="#3E4956" stroke-width="1.3"/>
+          <path d="M2.5 20.5L11.5 12.2M29.5 20.5L20.5 12.2" stroke="#5B6775" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M2.4 3.5L16 14.2L29.6 3.5" fill="url(#mail-flap-grad)" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M3.5 3.2H28.5" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.9" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="profile-bar" aria-label="Perfil del jugador">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar-frame">
+          <svg viewBox="0 0 64 64" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="avatar-bg-grad" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#354B59"/>
+                <stop offset="100%" stop-color="#111A22"/>
+              </radialGradient>
+              <linearGradient id="avatar-silver-grad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F8FAFC"/>
+                <stop offset="48%" stop-color="#94A3B8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="avatar-hunter-grad" x1="32" y1="12" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E2E8F0"/>
+                <stop offset="100%" stop-color="#78889A"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="11" fill="url(#avatar-bg-grad)" stroke="url(#avatar-silver-grad)" stroke-width="2.5"/>
+            <circle cx="32" cy="29" r="19" stroke="#64748B" stroke-opacity="0.32" stroke-width="1"/>
+            <path d="M32 7V13M32 45V51M10 29H16M48 29H54" stroke="#64748B" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M21 21.5C21 15.8 25.8 12.5 32 12.5C38.2 12.5 43 15.8 43 21.5L46 22.8C46.5 23.1 46.4 23.9 45.8 24H18.2C17.6 23.9 17.5 23.1 18 22.8L21 21.5Z" fill="url(#avatar-hunter-grad)"/>
+            <path d="M23.5 24.5H40.5V29.5C40.5 34.4 36.7 38.4 32 38.4C27.3 38.4 23.5 34.4 23.5 29.5V24.5Z" fill="#CBD5E1"/>
+            <path d="M13 58C13.8 46.8 21.5 41 32 41C42.5 41 50.2 46.8 51 58H13Z" fill="url(#avatar-hunter-grad)"/>
+            <path d="M26 41.5L32 49L38 41.5" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="4" y="4" width="56" height="56" rx="9" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+          </svg>
+        </div>
+        <span class="profile-notify-badge" aria-label="1 notificación">1</span>
+        <div class="profile-level-shield" aria-label="Nivel 4">
+          <svg viewBox="0 0 36 40" width="28" height="31" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="shield-border-grad" x1="3" y1="2" x2="33" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F8FAFC"/>
+                <stop offset="50%" stop-color="#94A3B8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="shield-green-grad" x1="18" y1="5" x2="18" y2="35" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5CD65C"/>
+                <stop offset="50%" stop-color="#288E2B"/>
+                <stop offset="100%" stop-color="#114C15"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 2L33 6.5V19.5C33 28.4 26.6 34.8 18 38C9.4 34.8 3 28.4 3 19.5V6.5L18 2Z" fill="url(#shield-border-grad)" stroke="#1E293B" stroke-width="1.2"/>
+            <path d="M18 5.2L29.8 8.7V19.3C29.8 26.6 24.6 31.8 18 34.5C11.4 31.8 6.2 26.6 6.2 19.3V8.7L18 5.2Z" fill="url(#shield-green-grad)"/>
+            <path d="M7.5 10.2L18 7L28.5 10.2" stroke="#A7F3D0" stroke-opacity="0.55" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+          <span class="profile-level-num">4</span>
+        </div>
+      </div>
+
+      <div class="profile-info">
+        <h1 class="profile-name">Guest57107</h1>
+        <div class="profile-cards-fan" aria-hidden="true">
+          <div class="mini-card mini-card--blue"></div>
+          <div class="mini-card mini-card--gold">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mini-trophy-grad" x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF5B8"/>
+                  <stop offset="50%" stop-color="#F5B01B"/>
+                  <stop offset="100%" stop-color="#9A5B04"/>
+                </linearGradient>
+              </defs>
+              <path d="M7 4H17V9.5C17 12.5 14.8 14.8 12 14.8C9.2 14.8 7 12.5 7 9.5V4Z" fill="url(#mini-trophy-grad)" stroke="#6B3A00" stroke-width="1"/>
+              <path d="M7 5.5H4.5C4.5 8.8 5.6 10.4 7 10.8M17 5.5H19.5C19.5 8.8 18.4 10.4 17 10.8" stroke="#F5B01B" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M12 14.8V18M8.5 20.5H15.5L14.5 18H9.5L8.5 20.5Z" fill="url(#mini-trophy-grad)" stroke="#6B3A00" stroke-width="0.9" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="mini-card mini-card--green"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="carousel-stage" aria-label="Selector de recorridos">
+      <div id="carousel-viewport" class="carousel-viewport">
+        <div id="carousel-track" class="carousel-track"></div>
+      </div>
+    </main>
+
+    <section class="chest-slots" aria-label="Ranuras para cofres">
+      <button type="button" class="chest-slot" data-chest-slot="1">
+        <span class="chest-slot__inner"><span class="chest-slot__label">RANURA PARA<br>COFRE</span></span>
+      </button>
+      <button type="button" class="chest-slot" data-chest-slot="2">
+        <span class="chest-slot__inner"><span class="chest-slot__label">RANURA PARA<br>COFRE</span></span>
+      </button>
+      <button type="button" class="chest-slot" data-chest-slot="3">
+        <span class="chest-slot__inner"><span class="chest-slot__label">RANURA PARA<br>COFRE</span></span>
+      </button>
+      <button type="button" class="chest-slot" data-chest-slot="4">
+        <span class="chest-slot__inner"><span class="chest-slot__label">RANURA PARA<br>COFRE</span></span>
+      </button>
+    </section>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-tab nav-tab--locked" data-locked="true" data-section="Armas">
+        <svg class="nav-tab__icon" viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6.5 26.5L13.5 19.5L15.2 21.2L9.5 27L7.8 29.2L5.3 27.7L6.5 26.5Z" fill="currentColor"/>
+          <path d="M13 19L27.5 4.5L29.5 6.5L15 21L13 19Z" fill="currentColor"/>
+          <path d="M19.5 11L23.5 7L25 8.5L21 12.5L19.5 11Z" fill="currentColor"/>
+          <path d="M29.5 26.5L22.5 19.5L20.8 21.2L26.5 27L28.2 29.2L30.7 27.7L29.5 26.5Z" fill="currentColor"/>
+          <path d="M23 19L8.5 4.5L6.5 6.5L21 21L23 19Z" fill="currentColor"/>
+          <path d="M16.5 11L12.5 7L11 8.5L15 12.5L16.5 11Z" fill="currentColor"/>
+        </svg>
+        <span class="nav-tab__lock" aria-hidden="true">
+          <svg viewBox="0 0 16 18" width="12" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4.5 7.5V5.2C4.5 3.3 6 1.8 8 1.8C10 1.8 11.5 3.3 11.5 5.2V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="2.5" y="7.5" width="11" height="8.8" rx="2" fill="currentColor"/>
+            <circle cx="8" cy="11.4" r="1.2" fill="#18222B"/>
+            <rect x="7.4" y="11.6" width="1.2" height="2.4" rx="0.6" fill="#18222B"/>
+          </svg>
+        </span>
+        <span class="nav-tab__label">ARMAS</span>
+      </button>
+
+      <button type="button" class="nav-tab nav-tab--locked" data-locked="true" data-section="Munición">
+        <svg class="nav-tab__icon" viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g transform="rotate(-30 14 19)">
+            <rect x="9" y="14" width="7" height="14" rx="1" fill="currentColor"/>
+            <path d="M9.5 14L10.5 10.5L12.5 5.5L14.5 10.5L15.5 14H9.5Z" fill="currentColor"/>
+            <rect x="8.5" y="26.5" width="8" height="2" rx="0.6" fill="currentColor"/>
+          </g>
+          <g transform="rotate(-30 23 19)">
+            <rect x="18" y="14" width="7" height="14" rx="1" fill="currentColor"/>
+            <path d="M18.5 14L19.5 10.5L21.5 5.5L23.5 10.5L24.5 14H18.5Z" fill="currentColor"/>
+            <rect x="17.5" y="26.5" width="8" height="2" rx="0.6" fill="currentColor"/>
+          </g>
+        </svg>
+        <span class="nav-tab__lock" aria-hidden="true">
+          <svg viewBox="0 0 16 18" width="12" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4.5 7.5V5.2C4.5 3.3 6 1.8 8 1.8C10 1.8 11.5 3.3 11.5 5.2V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="2.5" y="7.5" width="11" height="8.8" rx="2" fill="currentColor"/>
+            <circle cx="8" cy="11.4" r="1.2" fill="#18222B"/>
+            <rect x="7.4" y="11.6" width="1.2" height="2.4" rx="0.6" fill="#18222B"/>
+          </svg>
+        </span>
+        <span class="nav-tab__label">MUNICIÓN</span>
+      </button>
+
+      <button type="button" class="nav-tab nav-tab--home is-active" data-section="Inicio">
+        <span class="nav-home-orb" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="11" stroke="#FFFFFF" stroke-width="2.4"/>
+            <path d="M18 3.5V10.5M18 25.5V32.5M3.5 18H10.5M25.5 18H32.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 13V15.5M18 20.5V23M13 18H15.5M20.5 18H23" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="nav-tab__label">INICIO</span>
+      </button>
+
+      <button type="button" class="nav-tab nav-tab--locked" data-locked="true" data-section="Tienda">
+        <svg class="nav-tab__icon" viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4.5 7.5H8.2L11.4 21.5H26.8L30 11.5H10.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10.5 11.5H29.5L26.8 20.8H11.5L10.5 11.5Z" fill="currentColor" fill-opacity="0.24"/>
+          <circle cx="13" cy="26.8" r="2.4" fill="currentColor"/>
+          <circle cx="25" cy="26.8" r="2.4" fill="currentColor"/>
+        </svg>
+        <span class="nav-tab__lock" aria-hidden="true">
+          <svg viewBox="0 0 16 18" width="12" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4.5 7.5V5.2C4.5 3.3 6 1.8 8 1.8C10 1.8 11.5 3.3 11.5 5.2V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="2.5" y="7.5" width="11" height="8.8" rx="2" fill="currentColor"/>
+            <circle cx="8" cy="11.4" r="1.2" fill="#18222B"/>
+            <rect x="7.4" y="11.6" width="1.2" height="2.4" rx="0.6" fill="#18222B"/>
+          </svg>
+        </span>
+        <span class="nav-tab__label">TIENDA</span>
+      </button>
+
+      <button type="button" class="nav-tab nav-tab--locked" data-locked="true" data-section="Menú">
+        <svg class="nav-tab__icon" viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="8" cy="10" r="2.3" fill="currentColor"/>
+          <rect x="13" y="8.2" width="17" height="3.6" rx="1.8" fill="currentColor"/>
+          <circle cx="8" cy="18" r="2.3" fill="currentColor"/>
+          <rect x="13" y="16.2" width="17" height="3.6" rx="1.8" fill="currentColor"/>
+          <circle cx="8" cy="26" r="2.3" fill="currentColor"/>
+          <rect x="13" y="24.2" width="17" height="3.6" rx="1.8" fill="currentColor"/>
+        </svg>
+        <span class="nav-tab__lock" aria-hidden="true">
+          <svg viewBox="0 0 16 18" width="12" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4.5 7.5V5.2C4.5 3.3 6 1.8 8 1.8C10 1.8 11.5 3.3 11.5 5.2V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="2.5" y="7.5" width="11" height="8.8" rx="2" fill="currentColor"/>
+            <circle cx="8" cy="11.4" r="1.2" fill="#18222B"/>
+            <rect x="7.4" y="11.6" width="1.2" height="2.4" rx="0.6" fill="#18222B"/>
+          </svg>
+        </span>
+        <span class="nav-tab__label">MENÚ</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="matchmaking-modal" class="matchmaking-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="mm-title">
+    <div class="mm-backdrop"></div>
+    <div class="mm-panel">
+      <div class="mm-header">
+        <span id="mm-tour-label" class="mm-tour-label">RECORRIDO 1</span>
+        <h2 id="mm-title" class="mm-title">BUSCANDO RIVAL</h2>
+      </div>
+      <div class="mm-radar" aria-hidden="true">
+        <span class="mm-radar-ring mm-radar-ring--1"></span>
+        <span class="mm-radar-ring mm-radar-ring--2"></span>
+        <span class="mm-radar-sweep"></span>
+        <span class="mm-radar-center">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="15" stroke="#FFFFFF" stroke-width="2.4"/>
+            <path d="M24 4V14M24 34V44M4 24H14M34 24H44" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M24 17.5V20.5M24 27.5V30.5M17.5 24H20.5M27.5 24H30.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="2.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+      </div>
+      <div id="mm-biome-label" class="mm-biome-label">VALLE ALPINO</div>
+      <div class="mm-meta">
+        <span class="mm-meta-item">CUOTA: <strong id="mm-entry-fee">50</strong></span>
+        <span class="mm-meta-item">PREMIO: <strong id="mm-prize">100</strong></span>
+      </div>
+      <p id="mm-status-text" class="mm-status-text">Calibrando zona de caza...</p>
+      <button type="button" id="mm-cancel-btn" class="mm-cancel-btn">CANCELAR</button>
+    </div>
+  </div>
+
+  <div id="locked-toast" class="locked-toast" role="status" aria-live="polite" aria-hidden="true">
+    <span id="locked-toast-icon" class="locked-toast__icon" aria-hidden="true">
+      <svg viewBox="0 0 16 18" width="14" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4.5 7.5V5.2C4.5 3.3 6 1.8 8 1.8C10 1.8 11.5 3.3 11.5 5.2V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <rect x="2.5" y="7.5" width="11" height="8.8" rx="2" fill="currentColor"/>
+        <circle cx="8" cy="11.4" r="1.2" fill="#18222B"/>
+        <rect x="7.4" y="11.6" width="1.2" height="2.4" rx="0.6" fill="#18222B"/>
+      </svg>
+    </span>
+    <span id="locked-toast-text" class="locked-toast__text">Sección bloqueada por el momento</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/scene3d.js"></script>
+  <script src="./js/carousel.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
