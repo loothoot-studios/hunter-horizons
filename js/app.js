@@ -74,7 +74,7 @@
 
     if (tourLabelEl) tourLabelEl.textContent = tour.title || '';
     if (biomeLabelEl) biomeLabelEl.textContent = String(tour.biomeLabel || '').toUpperCase();
-    if (entryFeeEl) entryFeeEl.textContent = String(tour.entryFee || 50);
+    if (entryFeeEl) entryFeeEl.textContent = String(tour.entryFee || 75);
     if (prizeEl) prizeEl.textContent = String(tour.prize || '');
     if (statusTextEl) statusTextEl.textContent = 'Buscando oponente...';
 
@@ -106,6 +106,81 @@
     }, 1400);
   }
 
+  function isFullscreenActive() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
+  function lockLandscapeOrientation() {
+    try {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
+        var lockPromise = window.screen.orientation.lock('landscape');
+        if (lockPromise && typeof lockPromise.catch === 'function') {
+          lockPromise.catch(function () {});
+        }
+      }
+    } catch (e) {
+      // Orientation lock unsupported on this browser
+    }
+  }
+
+  function enterLandscapeFullscreen() {
+    var root = document.documentElement;
+    if (!root) return;
+
+    try {
+      var req =
+        root.requestFullscreen ||
+        root.webkitRequestFullscreen ||
+        root.msRequestFullscreen;
+
+      if (typeof req === 'function') {
+        var promise = req.call(root);
+        if (promise && typeof promise.then === 'function') {
+          promise.then(lockLandscapeOrientation).catch(function () {
+            lockLandscapeOrientation();
+          });
+          return;
+        }
+      }
+    } catch (e) {
+      // Fullscreen request denied or unsupported
+    }
+
+    lockLandscapeOrientation();
+  }
+
+  function exitFullscreenMode() {
+    try {
+      var exitFn =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.msExitFullscreen;
+
+      if (typeof exitFn === 'function') {
+        var promise = exitFn.call(document);
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(function () {});
+        }
+      }
+    } catch (e) {
+      // Ignore exit errors
+    }
+  }
+
+  function syncFullscreenButton() {
+    var fsBtn = document.getElementById('btn-fullscreen');
+    if (!fsBtn) return;
+
+    var active = isFullscreenActive();
+    fsBtn.classList.toggle('is-fullscreen', active);
+    fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    fsBtn.setAttribute('aria-label', active ? 'Salir de pantalla completa' : 'Pantalla completa');
+  }
+
   function bindUiInteractions() {
     var modal = document.getElementById('matchmaking-modal');
     var cancelBtn = document.getElementById('mm-cancel-btn');
@@ -129,6 +204,34 @@
       }
     });
 
+    var fsBtn = document.getElementById('btn-fullscreen');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        if (isFullscreenActive()) {
+          exitFullscreenMode();
+        } else {
+          enterLandscapeFullscreen();
+        }
+      });
+    }
+
+    var rotateBtn = document.getElementById('btn-rotate-fullscreen');
+    if (rotateBtn) {
+      rotateBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        enterLandscapeFullscreen();
+      });
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+    syncFullscreenButton();
+
     var lockedTabs = document.querySelectorAll('[data-locked="true"]');
     for (var i = 0; i < lockedTabs.length; i++) {
       (function (tab) {
@@ -151,7 +254,7 @@
     var hudMessages = {
       coins: 'Tienda de monedas próximamente',
       rubies: 'Tienda de rubíes próximamente',
-      mail: 'Buzón sin mensajes nuevos'
+      settings: 'Ajustes disponibles próximamente'
     };
 
     var hudButtons = document.querySelectorAll('[data-hud-action]');

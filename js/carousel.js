@@ -145,29 +145,38 @@
           '</div>'
         : '';
 
+      var winDisplay = String(tour.win == null ? '' : tour.win);
+      if (winDisplay && winDisplay.charAt(0) !== '+' && winDisplay.charAt(0) !== '-') {
+        winDisplay = '+' + winDisplay;
+      }
+
       var footerHtml = tour.unlocked
-        ? '<button type="button" class="btn-start-hunt" data-start-hunt="' + escapeHtml(tour.id) + '">' +
-          '<span class="btn-start-hunt__shine" aria-hidden="true"></span>' +
-          '<span class="btn-start-hunt__title">EXPEDICIÓN</span>' +
-          '</button>' +
-          '<div class="tour-card__entry-fee">' +
-          '<span>CUOTA DE ENTRADA</span>' +
+        ? '<div class="tour-card__entry-fee">' +
+          '<span class="tour-card__entry-label">CUOTA</span>' +
           '<span class="fee-coin-icon" aria-hidden="true">' + MINI_COIN_SVG + '</span>' +
           '<strong>' + escapeHtml(tour.entryFee) + '</strong>' +
-          '</div>'
+          '</div>' +
+          '<button type="button" class="btn-start-hunt" data-start-hunt="' + escapeHtml(tour.id) + '">' +
+          '<span class="btn-start-hunt__shine" aria-hidden="true"></span>' +
+          '<span class="btn-start-hunt__title">EXPEDICIÓN</span>' +
+          '</button>'
         : '<div class="tour-card__unlock-req">' +
           '<span>CONSIGUE</span>' +
           '<strong class="tour-card__unlock-num">' + escapeHtml(tour.unlockRemaining) + '</strong>' +
           '<span class="tour-card__unlock-trophy" aria-hidden="true">' + MINI_TROPHY_SVG + '</span>' +
-          '<span>PTS. DE RANGO PARA DESBLOQUEAR</span>' +
+          '<span>PTS. DE RANGO</span>' +
           '</div>';
+
+      var footerClass = tour.unlocked
+        ? 'tour-card__footer tour-card__footer--unlocked'
+        : 'tour-card__footer tour-card__footer--locked';
 
       article.innerHTML =
         '<div class="tour-card__tab"><span class="tour-card__tab-text">' + escapeHtml(tour.title) + '</span></div>' +
         '<div class="tour-card__body">' +
         '<div class="tour-card__dim-overlay" aria-hidden="true"></div>' +
         '<div class="tour-card__stats">' +
-        '<div class="tour-stat tour-stat--win"><span class="tour-stat__label">GANAR</span><span class="tour-stat__value">' + escapeHtml(tour.win) + '</span></div>' +
+        '<div class="tour-stat tour-stat--win"><span class="tour-stat__label">GANAR</span><span class="tour-stat__value">' + escapeHtml(winDisplay) + '</span></div>' +
         '<div class="tour-progress"><span class="tour-progress__trophy" aria-hidden="true">' + TROPHY_SVG + '</span><div class="tour-progress__bar"><div class="tour-progress__fill" style="width:' + pct + '%"></div><span class="tour-progress__text">' + escapeHtml(tour.progress) + '/' + escapeHtml(tour.maxProgress) + '</span></div></div>' +
         '<div class="tour-stat tour-stat--lose"><span class="tour-stat__label">PERDER</span><span class="tour-stat__value">' + escapeHtml(tour.lose) + '</span></div>' +
         '</div>' +
@@ -178,7 +187,7 @@
         lockHtml +
         '<div class="tour-card__prize"><span class="tour-card__prize-label">PREMIO</span><span class="tour-card__prize-row"><span class="tour-card__prize-coin" aria-hidden="true">' + COIN_SVG + '</span><span class="tour-card__prize-amount">' + escapeHtml(tour.prize) + '</span></span></div>' +
         '</div>' +
-        '<div class="tour-card__footer">' + footerHtml + '</div>' +
+        '<div class="' + footerClass + '">' + footerHtml + '</div>' +
         '</div>';
 
       var mediaEl = article.querySelector('.tour-card__media');
@@ -529,11 +538,24 @@
     }
   }
 
+  var resizeTimerId = null;
+
   function onResize() {
     measureCardStep();
     if (count > 0) {
       applyTransforms();
     }
+  }
+
+  function onViewportTransition() {
+    onResize();
+    if (resizeTimerId !== null) {
+      clearTimeout(resizeTimerId);
+    }
+    resizeTimerId = setTimeout(function () {
+      resizeTimerId = null;
+      onResize();
+    }, 120);
   }
 
   function onDragStart(e) {
@@ -552,7 +574,10 @@
     viewportEl.addEventListener('wheel', onWheel, { passive: false });
     viewportEl.addEventListener('dragstart', onDragStart);
     document.addEventListener('keydown', onKeyDown);
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onViewportTransition, { passive: true });
+    window.addEventListener('orientationchange', onViewportTransition, { passive: true });
+    document.addEventListener('fullscreenchange', onViewportTransition, { passive: true });
+    document.addEventListener('webkitfullscreenchange', onViewportTransition, { passive: true });
   }
 
   function init(tours, onSlideProgress, onStartHunt) {
