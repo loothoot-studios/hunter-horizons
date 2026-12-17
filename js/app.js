@@ -107,68 +107,65 @@
   }
 
   function isFullscreenActive() {
-    return !!(
+    return Boolean(
       document.fullscreenElement ||
-      document.webkitFullscreenElement ||
-      document.msFullscreenElement
+      document.webkitFullscreenElement
     );
   }
 
-  function lockLandscapeOrientation() {
-    try {
-      if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
-        var lockPromise = window.screen.orientation.lock('landscape');
-        if (lockPromise && typeof lockPromise.catch === 'function') {
-          lockPromise.catch(function () {});
-        }
-      }
-    } catch (e) {
-      // Orientation lock unsupported on this browser
-    }
-  }
-
-  function enterLandscapeFullscreen() {
+  async function enterLandscapeFullscreen() {
     var root = document.documentElement;
     if (!root) return;
 
-    try {
-      var req =
-        root.requestFullscreen ||
-        root.webkitRequestFullscreen ||
-        root.msRequestFullscreen;
+    var entered = false;
 
-      if (typeof req === 'function') {
-        var promise = req.call(root);
-        if (promise && typeof promise.then === 'function') {
-          promise.then(lockLandscapeOrientation).catch(function () {
-            lockLandscapeOrientation();
-          });
-          return;
+    try {
+      if (typeof root.requestFullscreen === 'function') {
+        try {
+          await root.requestFullscreen({ navigationUI: 'hide' });
+          entered = true;
+        } catch (optErr) {
+          await root.requestFullscreen();
+          entered = true;
         }
+      } else if (typeof root.webkitRequestFullscreen === 'function') {
+        var webkitRes = root.webkitRequestFullscreen();
+        if (webkitRes && typeof webkitRes.then === 'function') {
+          await webkitRes;
+        }
+        entered = true;
       }
-    } catch (e) {
-      // Fullscreen request denied or unsupported
+    } catch (err) {
+      entered = false;
     }
 
-    lockLandscapeOrientation();
+    try {
+      await window.screen?.orientation?.lock?.('landscape')?.catch?.(function () {});
+    } catch (e) {
+      // Orientation lock unsupported on this browser
+    }
+
+    syncFullscreenButton();
+
+    if (!entered && !isFullscreenActive()) {
+      showToast('Activa pantalla completa desde el menú o gira el celular');
+    }
   }
 
-  function exitFullscreenMode() {
+  async function exitFullscreenMode() {
     try {
-      var exitFn =
-        document.exitFullscreen ||
-        document.webkitExitFullscreen ||
-        document.msExitFullscreen;
-
-      if (typeof exitFn === 'function') {
-        var promise = exitFn.call(document);
-        if (promise && typeof promise.catch === 'function') {
-          promise.catch(function () {});
+      if (typeof document.exitFullscreen === 'function') {
+        await document.exitFullscreen();
+      } else if (typeof document.webkitExitFullscreen === 'function') {
+        var webkitRes = document.webkitExitFullscreen();
+        if (webkitRes && typeof webkitRes.then === 'function') {
+          await webkitRes;
         }
       }
     } catch (e) {
       // Ignore exit errors
     }
+    syncFullscreenButton();
   }
 
   function syncFullscreenButton() {
@@ -206,25 +203,27 @@
 
     var fsBtn = document.getElementById('btn-fullscreen');
     if (fsBtn) {
-      fsBtn.addEventListener('click', function () {
+      fsBtn.addEventListener('click', async function () {
         if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
           window.AudioFX.playClick();
         }
         if (isFullscreenActive()) {
-          exitFullscreenMode();
+          await exitFullscreenMode();
         } else {
-          enterLandscapeFullscreen();
+          await enterLandscapeFullscreen();
         }
+        syncFullscreenButton();
       });
     }
 
     var rotateBtn = document.getElementById('btn-rotate-fullscreen');
     if (rotateBtn) {
-      rotateBtn.addEventListener('click', function () {
+      rotateBtn.addEventListener('click', async function () {
         if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
           window.AudioFX.playClick();
         }
-        enterLandscapeFullscreen();
+        await enterLandscapeFullscreen();
+        syncFullscreenButton();
       });
     }
 
