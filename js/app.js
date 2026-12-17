@@ -253,8 +253,7 @@
     var hudMessages = {
       coins: 'Tienda de monedas próximamente',
       rubies: 'Tienda de rubíes próximamente',
-      settings: 'Ajustes disponibles próximamente',
-      camera: 'Cámara y repeticiones disponibles próximamente'
+      settings: 'Ajustes disponibles próximamente'
     };
 
     var standingsBtn = document.getElementById('btn-league-standings');
