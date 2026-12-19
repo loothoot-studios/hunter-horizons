@@ -3,39 +3,146 @@
 window.WEAPONS_DATA = [
   {
     id: 'm40_hunter',
+    tier: 'base',
     name: 'M40 HUNTER',
+    defaultUnlocked: true,
+    unlockReservaId: 1,
+    unlockCostCoins: 0,
+    basePower: 420,
     power: 420,
+    powerPerLevel: 35,
+    upgradeCost: 250,
+    upgradeCostStep: 125,
+    maxLevel: 10,
+    cardsOwned: 20,
+    cardsRequired: 25,
     zoomLevels: [4, 8],
     zoomLabel: '4x–8x',
     sway: 1.0,
+    stats: { damage: 5, velocity: 4, bonus: 3, zoom: 5, slowMo: 3, zoomTime: 5 },
+    sprite: './assets/ui/ui_rifle_m40.webp',
+    customSprite: './assets/ui/weapons/m40_hunter.webp',
     model: './assets/models/remington_700.glb'
   },
   {
     id: 'marlin_336',
+    tier: 'base',
     name: 'MARLIN 336',
-    power: 520,
+    defaultUnlocked: false,
+    unlockReservaId: 1,
+    unlockCostCoins: 600,
+    basePower: 540,
+    power: 540,
+    powerPerLevel: 45,
+    upgradeCost: 350,
+    upgradeCostStep: 175,
+    maxLevel: 10,
+    cardsOwned: 12,
+    cardsRequired: 20,
     zoomLevels: [3, 6],
     zoomLabel: '3x–6x',
     sway: 0.85,
+    stats: { damage: 5, velocity: 5, bonus: 4, zoom: 4, slowMo: 4, zoomTime: 6 },
+    sprite: './assets/ui/ui_rifle_m40.webp',
+    customSprite: './assets/ui/weapons/marlin_336.webp',
     model: './assets/models/marlin_336.glb'
   },
   {
     id: 'remington_700',
+    tier: 'avanzado',
     name: 'REMINGTON 700',
-    power: 780,
+    defaultUnlocked: false,
+    unlockReservaId: 2,
+    unlockCostCoins: 1200,
+    basePower: 800,
+    power: 800,
+    powerPerLevel: 65,
+    upgradeCost: 550,
+    upgradeCostStep: 250,
+    maxLevel: 10,
+    cardsOwned: 8,
+    cardsRequired: 20,
     zoomLevels: [4, 10],
     zoomLabel: '4x–10x',
     sway: 0.72,
+    stats: { damage: 6, velocity: 6, bonus: 5, zoom: 6, slowMo: 5, zoomTime: 6 },
+    sprite: './assets/ui/ui_rifle_m40.webp',
+    customSprite: './assets/ui/weapons/remington_700.webp',
     model: './assets/models/remington_700.glb'
   },
   {
     id: 'browning_xbolt',
-    name: 'BROWNING X-BOLT',
+    tier: 'legendario',
+    name: 'X-BOLT LONG RANGE',
+    defaultUnlocked: false,
+    unlockReservaId: 3,
+    unlockCostCoins: 2800,
+    basePower: 1150,
     power: 1150,
+    powerPerLevel: 95,
+    upgradeCost: 900,
+    upgradeCostStep: 400,
+    maxLevel: 10,
+    cardsOwned: 4,
+    cardsRequired: 15,
     zoomLevels: [6, 14],
     zoomLabel: '6x–14x',
     sway: 0.58,
+    stats: { damage: 8, velocity: 7, bonus: 7, zoom: 8, slowMo: 6, zoomTime: 7 },
+    sprite: './assets/ui/ui_rifle_m40.webp',
+    customSprite: './assets/ui/weapons/browning_xbolt.webp',
     model: './assets/models/browning_xbolt.glb'
+  }
+];
+
+window.AMMO_DATA = [
+  {
+    id: 'basica',
+    name: 'BÁSICA',
+    tier: 'base',
+    damageMult: 1.0,
+    penetration: 1.0,
+    stabilityBonus: 0,
+    packQty: 10,
+    packPriceCoins: 120,
+    packPriceGems: 0,
+    sprite: './assets/ui/ammo/ammo_basica.webp'
+  },
+  {
+    id: 'punta_hueca',
+    name: 'PUNTA HUECA',
+    tier: 'base',
+    damageMult: 1.25,
+    penetration: 1.1,
+    stabilityBonus: 0.05,
+    packQty: 10,
+    packPriceCoins: 260,
+    packPriceGems: 0,
+    sprite: './assets/ui/ammo/ammo_punta_hueca.webp'
+  },
+  {
+    id: 'perforante',
+    name: 'PERFORANTE',
+    tier: 'avanzado',
+    damageMult: 1.45,
+    penetration: 1.35,
+    stabilityBonus: 0.10,
+    packQty: 10,
+    packPriceCoins: 480,
+    packPriceGems: 0,
+    sprite: './assets/ui/ammo/ammo_perforante.webp'
+  },
+  {
+    id: 'magnum',
+    name: 'MAGNUM .300',
+    tier: 'legendario',
+    damageMult: 1.75,
+    penetration: 1.6,
+    stabilityBonus: 0.15,
+    packQty: 10,
+    packPriceCoins: 0,
+    packPriceGems: 5,
+    sprite: './assets/ui/ammo/ammo_magnum.webp'
   }
 ];
 
@@ -365,6 +472,15 @@ window.TOURS_DATA = [
       gems: 31,
       rankPoints: 5,
       equippedWeaponId: 'm40_hunter',
+      ownedWeapons: ['m40_hunter'],
+      weaponLevels: { m40_hunter: 1 },
+      equippedAmmoId: 'basica',
+      ammoStock: {
+        basica: 34,
+        punta_hueca: 10,
+        perforante: 0,
+        magnum: 0
+      },
       ammoBasic: 34,
       reservaProgress: { '1': 5 }
     };
@@ -376,6 +492,38 @@ window.TOURS_DATA = [
     var floored = Math.floor(num);
     if (typeof minVal === 'number' && floored < minVal) return minVal;
     return floored;
+  }
+
+  function getWeapon(weaponId) {
+    var list = global.WEAPONS_DATA || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === weaponId) return list[i];
+    }
+    return list[0] || null;
+  }
+
+  function getWeaponExact(weaponId) {
+    var list = global.WEAPONS_DATA || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === weaponId) return list[i];
+    }
+    return null;
+  }
+
+  function getAmmo(ammoId) {
+    var list = global.AMMO_DATA || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === ammoId) return list[i];
+    }
+    return list[0] || null;
+  }
+
+  function getAmmoExact(ammoId) {
+    var list = global.AMMO_DATA || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === ammoId) return list[i];
+    }
+    return null;
   }
 
   function sanitizeState(raw) {
@@ -394,19 +542,64 @@ window.TOURS_DATA = [
       progressMap['1'] = def.reservaProgress['1'];
     }
 
-    var weaponId = typeof raw.equippedWeaponId === 'string' && raw.equippedWeaponId
+    // Owned weapons (ensure starter m40_hunter is always owned)
+    var ownedSet = { m40_hunter: true };
+    if (Array.isArray(raw.ownedWeapons)) {
+      for (var ow = 0; ow < raw.ownedWeapons.length; ow++) {
+        var owId = String(raw.ownedWeapons[ow]);
+        if (getWeaponExact(owId)) ownedSet[owId] = true;
+      }
+    }
+    var ownedList = Object.keys(ownedSet);
+
+    // Weapon levels
+    var levelMap = {};
+    var weapons = global.WEAPONS_DATA || [];
+    for (var wi = 0; wi < weapons.length; wi++) {
+      var w = weapons[wi];
+      var maxL = w.maxLevel || 10;
+      var rawLvl = raw.weaponLevels && typeof raw.weaponLevels === 'object'
+        ? raw.weaponLevels[w.id]
+        : 1;
+      var lvl = toFiniteInt(rawLvl, 1, 1);
+      levelMap[w.id] = lvl > maxL ? maxL : lvl;
+    }
+
+    // Equipped weapon must be owned
+    var weaponId = typeof raw.equippedWeaponId === 'string' && ownedSet[raw.equippedWeaponId]
       ? raw.equippedWeaponId
       : def.equippedWeaponId;
-    if (!getWeapon(weaponId)) {
-      weaponId = def.equippedWeaponId;
+
+    // Ammo stock migration (preserve legacy ammoBasic if ammoStock absent)
+    var stockMap = {};
+    var ammoList = global.AMMO_DATA || [];
+    var hasAmmoStockObj = raw.ammoStock && typeof raw.ammoStock === 'object';
+    for (var ai = 0; ai < ammoList.length; ai++) {
+      var a = ammoList[ai];
+      var fallbackQty = def.ammoStock[a.id] || 0;
+      if (a.id === 'basica' && !hasAmmoStockObj && typeof raw.ammoBasic === 'number') {
+        stockMap[a.id] = toFiniteInt(raw.ammoBasic, fallbackQty, 0);
+      } else if (hasAmmoStockObj && typeof raw.ammoStock[a.id] !== 'undefined') {
+        stockMap[a.id] = toFiniteInt(raw.ammoStock[a.id], fallbackQty, 0);
+      } else {
+        stockMap[a.id] = fallbackQty;
+      }
     }
+
+    var equippedAmmo = typeof raw.equippedAmmoId === 'string' && getAmmoExact(raw.equippedAmmoId)
+      ? raw.equippedAmmoId
+      : def.equippedAmmoId;
 
     return {
       coins: toFiniteInt(raw.coins, def.coins, 0),
       gems: toFiniteInt(raw.gems, def.gems, 0),
       rankPoints: toFiniteInt(raw.rankPoints, def.rankPoints, 0),
       equippedWeaponId: weaponId,
-      ammoBasic: toFiniteInt(raw.ammoBasic, def.ammoBasic, 0),
+      ownedWeapons: ownedList,
+      weaponLevels: levelMap,
+      equippedAmmoId: equippedAmmo,
+      ammoStock: stockMap,
+      ammoBasic: stockMap.basica,
       reservaProgress: progressMap
     };
   }
@@ -437,12 +630,157 @@ window.TOURS_DATA = [
     return clean;
   }
 
-  function getWeapon(weaponId) {
-    var list = global.WEAPONS_DATA || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === weaponId) return list[i];
+  function getWeaponLevel(state, weaponId) {
+    var s = state && state.weaponLevels ? state : load();
+    var id = typeof state === 'string' ? state : weaponId;
+    if (typeof state === 'string') s = load();
+    var w = getWeaponExact(id);
+    if (!w) return 1;
+    var lvl = s.weaponLevels && s.weaponLevels[id] ? s.weaponLevels[id] : 1;
+    return toFiniteInt(lvl, 1, 1);
+  }
+
+  function getWeaponPower(state, weaponId) {
+    var s = state;
+    var id = weaponId;
+    if (typeof state === 'string') {
+      id = state;
+      s = load();
     }
-    return list[0] || null;
+    var w = getWeapon(id);
+    if (!w) return 420;
+    var lvl = getWeaponLevel(s, w.id);
+    var base = typeof w.basePower === 'number' ? w.basePower : (w.power || 420);
+    var perLvl = typeof w.powerPerLevel === 'number' ? w.powerPerLevel : 35;
+    return base + (lvl - 1) * perLvl;
+  }
+
+  function getWeaponUpgradeCost(state, weaponId) {
+    var s = state;
+    var id = weaponId;
+    if (typeof state === 'string') {
+      id = state;
+      s = load();
+    }
+    var w = getWeapon(id);
+    if (!w) return 250;
+    var lvl = getWeaponLevel(s, w.id);
+    var baseCost = typeof w.upgradeCost === 'number' ? w.upgradeCost : 250;
+    var step = typeof w.upgradeCostStep === 'number' ? w.upgradeCostStep : 125;
+    return baseCost + (lvl - 1) * step;
+  }
+
+  function isWeaponOwned(state, weaponId) {
+    var s = state;
+    var id = weaponId;
+    if (typeof state === 'string') {
+      id = state;
+      s = load();
+    }
+    if (!s || !Array.isArray(s.ownedWeapons)) return id === 'm40_hunter';
+    return s.ownedWeapons.indexOf(id) !== -1;
+  }
+
+  function equipWeapon(state, weaponId) {
+    var s = typeof state === 'string' ? load() : sanitizeState(state);
+    var id = typeof state === 'string' ? state : weaponId;
+    if (!isWeaponOwned(s, id)) {
+      return { ok: false, reason: 'locked', state: s };
+    }
+    s.equippedWeaponId = id;
+    s = save(s);
+    return { ok: true, state: s };
+  }
+
+  function isReservaUnlockedForWeapon(state, weapon) {
+    if (!weapon || typeof weapon.unlockReservaId !== 'number') return false;
+    var tours = global.TOURS_DATA || [];
+    for (var i = 0; i < tours.length; i++) {
+      if (tours[i].id === weapon.unlockReservaId) {
+        return state.rankPoints >= (tours[i].unlockRankRequired || 0);
+      }
+    }
+    return false;
+  }
+
+  function unlockWeapon(state, weaponId) {
+    var s = typeof state === 'string' ? load() : sanitizeState(state);
+    var id = typeof state === 'string' ? state : weaponId;
+    var w = getWeaponExact(id);
+    if (!w) return { ok: false, reason: 'not_found', state: s };
+    if (isWeaponOwned(s, id)) return { ok: true, alreadyOwned: true, state: s };
+
+    var cost = toFiniteInt(w.unlockCostCoins, 0, 0);
+    var freeByReserva = w.unlockReservaId >= 2 && isReservaUnlockedForWeapon(s, w);
+
+    if (!freeByReserva) {
+      if (s.coins < cost) {
+        return { ok: false, reason: 'coins', cost: cost, state: s };
+      }
+      s.coins -= cost;
+    }
+
+    s.ownedWeapons.push(id);
+    s.weaponLevels[id] = s.weaponLevels[id] || 1;
+    s.equippedWeaponId = id;
+    s = save(s);
+    return { ok: true, freeByReserva: freeByReserva, cost: freeByReserva ? 0 : cost, state: s };
+  }
+
+  function upgradeWeapon(state, weaponId) {
+    var s = typeof state === 'string' ? load() : sanitizeState(state);
+    var id = typeof state === 'string' ? state : weaponId;
+    var w = getWeaponExact(id);
+    if (!w) return { ok: false, reason: 'not_found', state: s };
+    if (!isWeaponOwned(s, id)) return { ok: false, reason: 'locked', state: s };
+
+    var lvl = getWeaponLevel(s, id);
+    var maxL = w.maxLevel || 10;
+    if (lvl >= maxL) return { ok: false, reason: 'max_level', state: s };
+
+    var cost = getWeaponUpgradeCost(s, id);
+    if (s.coins < cost) return { ok: false, reason: 'coins', cost: cost, state: s };
+
+    s.coins -= cost;
+    s.weaponLevels[id] = lvl + 1;
+    s = save(s);
+    return { ok: true, level: lvl + 1, power: getWeaponPower(s, id), cost: cost, state: s };
+  }
+
+  function equipAmmo(state, ammoId) {
+    var s = typeof state === 'string' ? load() : sanitizeState(state);
+    var id = typeof state === 'string' ? state : ammoId;
+    var a = getAmmoExact(id);
+    if (!a) return { ok: false, reason: 'not_found', state: s };
+    var stock = s.ammoStock[id] || 0;
+    if (stock <= 0) return { ok: false, reason: 'empty', state: s };
+    s.equippedAmmoId = id;
+    s = save(s);
+    return { ok: true, state: s };
+  }
+
+  function buyAmmoPack(state, ammoId) {
+    var s = typeof state === 'string' ? load() : sanitizeState(state);
+    var id = typeof state === 'string' ? state : ammoId;
+    var a = getAmmoExact(id);
+    if (!a) return { ok: false, reason: 'not_found', state: s };
+
+    var qty = toFiniteInt(a.packQty, 10, 1);
+    var gemPrice = toFiniteInt(a.packPriceGems, 0, 0);
+    var coinPrice = toFiniteInt(a.packPriceCoins, 0, 0);
+
+    if (gemPrice > 0) {
+      if (s.gems < gemPrice) return { ok: false, reason: 'gems', cost: gemPrice, state: s };
+      s.gems -= gemPrice;
+    } else if (coinPrice > 0) {
+      if (s.coins < coinPrice) return { ok: false, reason: 'coins', cost: coinPrice, state: s };
+      s.coins -= coinPrice;
+    }
+
+    s.ammoStock[id] = (s.ammoStock[id] || 0) + qty;
+    s.ammoBasic = s.ammoStock.basica;
+    s = save(s);
+    return { ok: true, qty: qty, stock: s.ammoStock[id], state: s };
   }
 
   function syncTours(state) {
@@ -463,7 +801,7 @@ window.TOURS_DATA = [
     return tours;
   }
 
-  function recordHuntResult(state, tour, didWin, roundsSpent) {
+  function recordHuntResult(state, tour, didWin, roundsSpent, ammoIdUsed) {
     var s = sanitizeState(state);
     var prevUnlockedIds = {};
     var tours = global.TOURS_DATA || [];
@@ -474,7 +812,13 @@ window.TOURS_DATA = [
     }
 
     var spent = toFiniteInt(roundsSpent, 0, 0);
-    s.ammoBasic = Math.max(0, s.ammoBasic - spent);
+    var usedAmmo = ammoIdUsed && getAmmoExact(ammoIdUsed) ? ammoIdUsed : s.equippedAmmoId;
+    if (!getAmmoExact(usedAmmo)) usedAmmo = 'basica';
+    s.ammoStock[usedAmmo] = Math.max(0, (s.ammoStock[usedAmmo] || 0) - spent);
+    s.ammoBasic = s.ammoStock.basica;
+    if (s.ammoStock[s.equippedAmmoId] <= 0 && s.ammoStock.basica > 0) {
+      s.equippedAmmoId = 'basica';
+    }
 
     var winPts = tour ? Math.abs(parseInt(tour.win, 10) || 5) : 5;
     var losePts = tour ? Math.abs(parseInt(tour.lose, 10) || 2) : 2;
@@ -497,7 +841,7 @@ window.TOURS_DATA = [
       s.rankPoints = Math.max(0, s.rankPoints - losePts);
     }
 
-    save(s);
+    s = save(s);
     syncTours(s);
 
     var newlyUnlocked = [];
@@ -521,6 +865,17 @@ window.TOURS_DATA = [
     load: load,
     save: save,
     getWeapon: getWeapon,
+    getAmmo: getAmmo,
+    getWeaponLevel: getWeaponLevel,
+    getWeaponPower: getWeaponPower,
+    getWeaponUpgradeCost: getWeaponUpgradeCost,
+    isWeaponOwned: isWeaponOwned,
+    isReservaUnlockedForWeapon: isReservaUnlockedForWeapon,
+    equipWeapon: equipWeapon,
+    unlockWeapon: unlockWeapon,
+    upgradeWeapon: upgradeWeapon,
+    equipAmmo: equipAmmo,
+    buyAmmoPack: buyAmmoPack,
     syncTours: syncTours,
     recordHuntResult: recordHuntResult
   };

@@ -70,6 +70,8 @@
 
   var currentReserva = null;
   var currentWeapon = null;
+  var currentWeaponPower = 420;
+  var currentAmmo = null;
   var currentPlayerState = null;
   var currentCallbacks = null;
 
@@ -1103,7 +1105,8 @@
       timerEl.textContent = formatTimer(timeRemaining);
     }
     if (ammoEl) {
-      ammoEl.textContent = roundsLeft + '/' + MATCH_MAX_ROUNDS + ' • BÁSICA ' + Math.max(0, ammoPoolSnapshot - roundsSpent);
+      var aLabel = currentAmmo ? currentAmmo.name : 'BÁSICA';
+      ammoEl.textContent = roundsLeft + '/' + MATCH_MAX_ROUNDS + ' • ' + aLabel + ' ' + Math.max(0, ammoPoolSnapshot - roundsSpent);
     }
     if (windEl) {
       windEl.textContent = 'VIENTO ' + windSpeed.toFixed(1) + ' m/s ' + (windDir > 0 ? '→' : '←');
@@ -1226,7 +1229,8 @@
       roundsSpent: roundsSpent,
       roundsMax: MATCH_MAX_ROUNDS,
       bestZoneLabel: bestZoneLabel,
-      maxDistance: Math.round(maxDistanceMeters)
+      maxDistance: Math.round(maxDistanceMeters),
+      ammoId: currentAmmo ? currentAmmo.id : 'basica'
     };
 
     if (currentCallbacks && typeof currentCallbacks.onComplete === 'function') {
@@ -1326,7 +1330,9 @@
         killSlowMoTimer = 0.9;
         audioCall('playVitalHit');
       } else {
-        hitDeer.hp -= 60;
+        var ammoMult = currentAmmo && typeof currentAmmo.damageMult === 'number' ? currentAmmo.damageMult : 1.0;
+        var powerRatio = currentWeaponPower / 420.0;
+        hitDeer.hp -= 60 * powerRatio * ammoMult;
         if (hitDeer.hp <= 0) {
           hitDeer.alive = false;
           hitDeer.state = 'down';
@@ -1565,7 +1571,8 @@
     // Organic rifle breathing sway (80%+ damped while holding breath)
     swayTime += dtRaw;
     var wSway = currentWeapon ? currentWeapon.sway : 1.0;
-    swayScale = (isScoped ? 0.0036 : 0.0018) * wSway * (isHoldingBreath ? 0.18 : 1.0);
+    var aStab = (currentAmmo && typeof currentAmmo.stabilityBonus === 'number') ? currentAmmo.stabilityBonus : 0;
+    swayScale = (isScoped ? 0.0036 : 0.0018) * wSway * (1.0 - aStab) * (isHoldingBreath ? 0.18 : 1.0);
     swayX = Math.sin(swayTime * 1.15) * swayScale + Math.sin(swayTime * 0.48) * swayScale * 0.5;
     swayY = Math.cos(swayTime * 1.65) * swayScale * 1.15;
 
@@ -1845,7 +1852,19 @@
       ? window.PlayerStorage.getWeapon(currentPlayerState.equippedWeaponId)
       : { id: 'm40_hunter', name: 'M40 HUNTER', power: 420, zoomLevels: [4, 8], sway: 1.0 };
 
-    ammoPoolSnapshot = Math.max(0, Number(currentPlayerState.ammoBasic) || 0);
+    currentWeaponPower = (window.PlayerStorage && typeof window.PlayerStorage.getWeaponPower === 'function')
+      ? window.PlayerStorage.getWeaponPower(currentPlayerState, currentWeapon.id)
+      : (currentWeapon.power || 420);
+
+    var eqAmmoId = currentPlayerState.equippedAmmoId || 'basica';
+    currentAmmo = (window.PlayerStorage && typeof window.PlayerStorage.getAmmo === 'function')
+      ? window.PlayerStorage.getAmmo(eqAmmoId)
+      : { id: 'basica', name: 'BÁSICA', damageMult: 1.0, penetration: 1.0, stabilityBonus: 0 };
+
+    var activePool = (currentPlayerState.ammoStock && typeof currentPlayerState.ammoStock[eqAmmoId] === 'number')
+      ? currentPlayerState.ammoStock[eqAmmoId]
+      : (Number(currentPlayerState.ammoBasic) || 0);
+    ammoPoolSnapshot = Math.max(0, activePool);
     timeRemaining = MATCH_DURATION;
     roundsLeft = Math.min(MATCH_MAX_ROUNDS, Math.max(1, ammoPoolSnapshot));
     roundsSpent = 0;

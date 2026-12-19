@@ -2784,3 +2784,873 @@ button:focus-visible {
   text-shadow: 0 2px 0 #163b01;
 }
 
+/* ==========================================================================
+   12. AAA Armory ("ARMAS" & "MUNICIÓN"), Upgrades & 3D Inspector (Order 12)
+   ========================================================================== */
+
+.nav-tab--unlocked .nav-tab__icon {
+  color: #f3e4b2;
+}
+
+.nav-tab--unlocked .nav-tab__label {
+  color: #fff6dc;
+}
+
+.armory-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 110;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0b1116;
+  color: #f0f4f8;
+}
+
+.armory-screen.is-open {
+  display: flex;
+}
+
+.armory-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.armory-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 12, 16, 0.25) 0%, rgba(4, 8, 12, 0.78) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Top Bar */
+.armory-topbar {
+  position: relative;
+  z-index: 5;
+  height: clamp(44px, 14dvh, 58px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, rgba(6, 10, 15, 0.88) 0%, rgba(6, 10, 15, 0.1) 100%);
+}
+
+.armory-topbar__left,
+.armory-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+}
+
+.armory-topbar__right {
+  justify-content: flex-end;
+}
+
+.armory-back-btn {
+  width: 38px;
+  height: 32px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #3c4d5e 0%, #19222c 100%);
+  border: 1.5px solid #c99838;
+  box-shadow: 0 3px 0 #090e14, inset 0 1px 0 rgba(255, 232, 165, 0.45);
+  color: #ffe8a3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.armory-back-btn:active {
+  transform: scale(0.94);
+}
+
+.armory-header-crest {
+  position: relative;
+  height: clamp(48px, 16.5dvh, 70px);
+  aspect-ratio: 640 / 211;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  margin-top: 2px;
+}
+
+.armory-header-crest__sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.armory-header-crest__title {
+  position: relative;
+  z-index: 2;
+  margin-top: 14%;
+  font-family: 'Oswald', 'Barlow Condensed', sans-serif;
+  font-size: clamp(0.88rem, 3.3dvh, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff5c4 0%, #f0be4d 55%, #b37817 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.95));
+}
+
+.armory-currency {
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #16202a 0%, #0a1016 100%);
+  border: 1.5px solid #a8822e;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(0.68rem, 2.2dvh, 0.84rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff6dc;
+}
+
+.armory-currency__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.armory-currency__dot--gold {
+  background: radial-gradient(circle at 35% 30%, #fff4ad 0%, #f4b41e 55%, #8a4f02 100%);
+  border: 1px solid #ffe08a;
+}
+
+.armory-currency__dot--ruby {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.85);
+  background: linear-gradient(135deg, #ff7d99 0%, #d9113a 60%, #6d0318 100%);
+  border: 1px solid #ffc7d2;
+}
+
+.armory-icon-btn {
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #354454 0%, #151e27 100%);
+  border: 1.5px solid #b58932;
+  color: #f3e8cf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.armory-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.armory-icon-btn .icon-fs-compress {
+  display: none;
+}
+
+.armory-icon-btn.is-fullscreen .icon-fs-expand {
+  display: none;
+}
+
+.armory-icon-btn.is-fullscreen .icon-fs-compress {
+  display: block;
+  color: #b4f542;
+}
+
+/* 4 Sprite Filter Tabs */
+.armory-tabs {
+  position: relative;
+  z-index: 4;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1vw, 12px);
+  height: clamp(38px, 12dvh, 52px);
+  padding: 2px 12px 0;
+}
+
+.armory-tab {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 2.35 / 1;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.78;
+  transition: transform 0.1s ease, opacity 0.12s ease;
+}
+
+.armory-tab:active {
+  transform: scale(0.95);
+}
+
+.armory-tab.is-active {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.06);
+  z-index: 2;
+}
+
+.armory-tab__sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.armory-tab__label {
+  position: relative;
+  z-index: 2;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(0.6rem, 2dvh, 0.84rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4f7fb;
+  text-shadow: 0 2px 2px #000000, 0 0 6px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.armory-tab__label--base {
+  margin-top: -1%;
+  color: #f2e4c4;
+}
+
+.armory-tab__label--avanzado {
+  margin-top: 4%;
+  color: #caff9c;
+}
+
+.armory-tab__label--legendario {
+  margin-top: 9%;
+  color: #ffe88a;
+}
+
+.armory-tab__label--municion {
+  margin-top: 4%;
+  color: #b7ecff;
+}
+
+/* 2-Column Smooth Scrollable Grid */
+.armory-grid-scroll {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+}
+
+.armory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 980px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* Weapon Card Backed by Tier Sprite */
+.armory-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 380;
+  overflow: hidden;
+  color: #eef4fa;
+}
+
+.armory-card--avanzado {
+  aspect-ratio: 720 / 436;
+}
+
+.armory-card--legendario {
+  aspect-ratio: 720 / 427;
+}
+
+.armory-card__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.armory-card__top {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 4.5%;
+  height: 13%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.armory-card--avanzado .armory-card__top {
+  top: 7.5%;
+  left: 22%;
+  right: 7%;
+}
+
+.armory-card--legendario .armory-card__top {
+  top: 6.5%;
+  left: 22%;
+  right: 7%;
+}
+
+.armory-card__badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: clamp(0.46rem, 1.35dvh, 0.58rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgba(12, 18, 25, 0.9);
+  border: 1px solid #7f94a8;
+  color: #dce8f5;
+}
+
+.armory-card__badge--equipped {
+  background: linear-gradient(180deg, #54c41c 0%, #246809 100%);
+  border-color: #b7ff6b;
+  color: #ffffff;
+}
+
+.armory-card__badge--locked {
+  border-color: #9e6b2b;
+  color: #ffd588;
+}
+
+.armory-card__name {
+  font-family: 'Oswald', 'Barlow Condensed', sans-serif;
+  font-size: clamp(0.72rem, 2.35dvh, 1.02rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff6da;
+  text-shadow: 0 2px 2px #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  flex: 1 1 auto;
+}
+
+.armory-card__power {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(10, 14, 19, 0.92);
+  border: 1px solid #c99838;
+  white-space: nowrap;
+}
+
+.armory-card__power strong {
+  font-size: clamp(0.72rem, 2.3dvh, 0.98rem);
+  font-weight: 900;
+  color: #ffd55e;
+  font-variant-numeric: tabular-nums;
+}
+
+.armory-card__power span {
+  font-size: clamp(0.38rem, 1.1dvh, 0.48rem);
+  font-weight: 700;
+  color: #b8c9da;
+  letter-spacing: 0.06em;
+}
+
+/* Rifle showcase resting on the painted black horizontal display stand */
+.armory-card__stage {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 17%;
+  bottom: 36%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.armory-card__rifle {
+  max-width: 82%;
+  max-height: 82%;
+  object-fit: contain;
+  transform: translateY(-2%);
+}
+
+.armory-card__rifle--marlin_336 {
+  filter: sepia(0.32) saturate(1.15) brightness(0.95);
+  max-width: 78%;
+}
+
+.armory-card__rifle--remington_700 {
+  filter: hue-rotate(88deg) saturate(0.45) brightness(1.04);
+  max-width: 84%;
+}
+
+.armory-card__rifle--browning_xbolt {
+  filter: contrast(1.12) brightness(1.08) sepia(0.18);
+  max-width: 88%;
+}
+
+.armory-card.is-locked .armory-card__rifle {
+  opacity: 0.45;
+  filter: grayscale(0.7) brightness(0.65);
+}
+
+.armory-card__lock-strip {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  padding: 3px 10px;
+  border-radius: 5px;
+  background: rgba(8, 12, 18, 0.92);
+  border: 1px solid #d4a13c;
+  font-size: clamp(0.5rem, 1.55dvh, 0.66rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffe285;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+/* Bottom Tray: 6 8-segment stat bars + Level + Action buttons */
+.armory-card__tray {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  bottom: 5.5%;
+  top: 66.5%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 7px;
+}
+
+.armory-stats-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+}
+
+.armory-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  line-height: 1;
+}
+
+.armory-stat-row__k {
+  font-size: clamp(0.4rem, 1.15dvh, 0.5rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #c2d2e2;
+  white-space: nowrap;
+}
+
+.armory-segs {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+}
+
+.armory-seg {
+  width: clamp(4px, 0.65vw, 6.5px);
+  height: clamp(5px, 1.45dvh, 7px);
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.armory-seg.is-on {
+  background: linear-gradient(180deg, #ffd257 0%, #ef7b16 100%);
+  box-shadow: 0 0 3px rgba(255, 165, 45, 0.5);
+}
+
+.armory-card__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+}
+
+.armory-lvl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(0.44rem, 1.25dvh, 0.54rem);
+  font-weight: 800;
+  color: #d6e4f2;
+  padding: 0 2px;
+}
+
+.armory-lvl-row strong {
+  color: #ffd55e;
+}
+
+.armory-btn-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.armory-btn {
+  height: clamp(20px, 6.2dvh, 26px);
+  padding: 0 5px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: clamp(0.46rem, 1.35dvh, 0.6rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.armory-btn:active {
+  transform: scale(0.95);
+}
+
+.armory-btn--upgrade {
+  background: linear-gradient(180deg, #9ef02e 0%, #52b50a 55%, #2f7503 100%);
+  border: 1px solid #d4ff8a;
+  color: #ffffff;
+  text-shadow: 0 1px 1px #143601;
+}
+
+.armory-btn--equip {
+  background: linear-gradient(180deg, #ffd866 0%, #d49017 55%, #8f5705 100%);
+  border: 1px solid #fff0a8;
+  color: #1f1402;
+}
+
+.armory-btn--info {
+  background: linear-gradient(180deg, #4ba3e8 0%, #1c62a3 55%, #0d3a69 100%);
+  border: 1px solid #a6d8ff;
+  color: #ffffff;
+  text-shadow: 0 1px 1px #061c36;
+}
+
+.armory-btn--unlock {
+  background: linear-gradient(180deg, #ffbe4f 0%, #c9770e 55%, #7a4204 100%);
+  border: 1px solid #ffe49c;
+  color: #ffffff;
+  text-shadow: 0 1px 1px #3b1e02;
+}
+
+.armory-btn--used {
+  background: linear-gradient(180deg, #273746 0%, #141c24 100%);
+  border: 1px solid #68d838;
+  color: #a8ff75;
+  cursor: default;
+}
+
+/* Ammo Cards */
+.armory-ammo-stage {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 19%;
+  bottom: 37%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.armory-ammo-icon-wrap {
+  width: clamp(50px, 16dvh, 72px);
+  height: clamp(50px, 16dvh, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.armory-ammo-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.armory-ammo-stock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(8, 13, 19, 0.85);
+  border: 1px solid rgba(155, 200, 235, 0.35);
+}
+
+.armory-ammo-stock__k {
+  font-size: clamp(0.42rem, 1.2dvh, 0.52rem);
+  font-weight: 700;
+  color: #9cb8d4;
+  letter-spacing: 0.08em;
+}
+
+.armory-ammo-stock__v {
+  font-size: clamp(0.92rem, 3.1dvh, 1.28rem);
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.armory-ammo-bonuses {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: clamp(0.46rem, 1.38dvh, 0.58rem);
+  font-weight: 800;
+  color: #c8dcf0;
+}
+
+.armory-ammo-bonuses strong {
+  color: #ffd966;
+}
+
+/* 3D Weapon Inspector Modal */
+.armory-inspect-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 135;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.armory-inspect-modal.is-open {
+  display: flex;
+}
+
+.inspect-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(10, 18, 28, 0.88) 0%, rgba(3, 6, 10, 0.96) 100%);
+}
+
+.inspect-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 560px;
+  height: min(92dvh, 360px);
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #273444 0%, #141d27 55%, #0c1219 100%);
+  border: 2px solid #c99838;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 232, 165, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inspect-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.inspect-header__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inspect-tier {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: #233242;
+  border: 1px solid #d4a13c;
+  color: #ffe285;
+}
+
+.inspect-title {
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.inspect-header__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inspect-power {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #b4cadc;
+}
+
+.inspect-power strong {
+  font-size: 0.96rem;
+  color: #ffd55e;
+  margin-right: 3px;
+}
+
+.inspect-close-btn {
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #b82c36 0%, #6e1017 100%);
+  border: 1px solid #ff949c;
+  color: #ffffff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.inspect-3d-wrap {
+  position: relative;
+  flex: 1 1 55%;
+  min-height: 120px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #243342 0%, #0d141b 82%);
+  border: 1px solid rgba(190, 215, 240, 0.25);
+  touch-action: none;
+}
+
+.inspect-3d-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.inspect-3d-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.inspect-3d-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(215, 232, 248, 0.72);
+  pointer-events: none;
+}
+
+.inspect-3d-status {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font-size: 0.54rem;
+  font-weight: 700;
+  color: #ffe285;
+  pointer-events: none;
+}
+
+.inspect-zoom-ctrls {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  gap: 5px;
+}
+
+.inspect-zoom-btn {
+  width: 26px;
+  height: 24px;
+  border-radius: 5px;
+  background: rgba(18, 28, 38, 0.9);
+  border: 1px solid #c99838;
+  color: #ffe8a3;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.inspect-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.inspect-stat-box {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #0d141c;
+  border: 1px solid rgba(155, 185, 215, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #b4cadc;
+}
+
+.inspect-stat-box strong {
+  color: #ffd55e;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 360px) {
+  .armory-header-crest {
+    height: clamp(40px, 14dvh, 52px);
+  }
+  .armory-tabs {
+    height: 36px;
+  }
+  .inspect-panel {
+    height: 94dvh;
+    padding: 8px 12px;
+  }
+}
+
+

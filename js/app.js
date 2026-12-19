@@ -65,11 +65,22 @@
       : null;
 
     if (weapon) {
+      var wPower = (window.PlayerStorage && typeof window.PlayerStorage.getWeaponPower === 'function')
+        ? window.PlayerStorage.getWeaponPower(playerState, weapon.id)
+        : weapon.power;
       if (weaponNameEl) weaponNameEl.textContent = weapon.name;
-      if (weaponPowerEl) weaponPowerEl.textContent = weapon.power + ' ⚡';
+      if (weaponPowerEl) weaponPowerEl.textContent = formatNumber(wPower) + ' ⚡';
     }
     if (weaponAmmoEl) {
-      weaponAmmoEl.textContent = 'BÁSICA x' + playerState.ammoBasic;
+      var ammoId = playerState.equippedAmmoId || 'basica';
+      var ammo = (window.PlayerStorage && typeof window.PlayerStorage.getAmmo === 'function')
+        ? window.PlayerStorage.getAmmo(ammoId)
+        : null;
+      var ammoName = ammo ? ammo.name : 'BÁSICA';
+      var stock = (playerState.ammoStock && typeof playerState.ammoStock[ammoId] === 'number')
+        ? playerState.ammoStock[ammoId]
+        : (playerState.ammoBasic || 0);
+      weaponAmmoEl.textContent = ammoName + ' x' + stock;
     }
 
     if (window.PlayerStorage && typeof window.PlayerStorage.syncTours === 'function') {
@@ -184,9 +195,25 @@
       return;
     }
 
-    if (playerState.ammoBasic <= 0) {
-      playerState.ammoBasic = 10;
-      showToast('MUNICIÓN DE EMERGENCIA: +10 BÁSICA');
+    var activeAmmoId = playerState.equippedAmmoId || 'basica';
+    var activeStock = (playerState.ammoStock && typeof playerState.ammoStock[activeAmmoId] === 'number')
+      ? playerState.ammoStock[activeAmmoId]
+      : (playerState.ammoBasic || 0);
+
+    if (activeStock <= 0) {
+      var basicStock = (playerState.ammoStock && typeof playerState.ammoStock.basica === 'number')
+        ? playerState.ammoStock.basica
+        : (playerState.ammoBasic || 0);
+      if (basicStock > 0) {
+        playerState.equippedAmmoId = 'basica';
+        showToast('CAMBIADO A MUNICIÓN BÁSICA');
+      } else {
+        playerState.equippedAmmoId = 'basica';
+        if (!playerState.ammoStock) playerState.ammoStock = {};
+        playerState.ammoStock.basica = 10;
+        playerState.ammoBasic = 10;
+        showToast('MUNICIÓN DE EMERGENCIA: +10 BÁSICA');
+      }
     }
 
     playerState.coins = Math.max(0, playerState.coins - fee);
@@ -219,7 +246,8 @@
               playerState,
               summary.reserva || tour,
               Boolean(summary.won),
-              summary.roundsSpent || 0
+              summary.roundsSpent || 0,
+              summary.ammoId || playerState.equippedAmmoId
             );
             playerState = resultInfo.state;
           }
@@ -298,7 +326,7 @@
 
   function syncFullscreenButton() {
     var active = isFullscreenActive();
-    var ids = ['btn-fullscreen', 'btn-hunt-fullscreen'];
+    var ids = ['btn-fullscreen', 'btn-hunt-fullscreen', 'btn-armory-fullscreen'];
     for (var i = 0; i < ids.length; i++) {
       var fsBtn = document.getElementById(ids[i]);
       if (!fsBtn) continue;
@@ -321,6 +349,24 @@
         await enterLandscapeFullscreen();
       }
       syncFullscreenButton();
+    });
+  }
+
+  function openArmory(initialTab) {
+    if (!window.Armory || typeof window.Armory.open !== 'function') {
+      showToast('Armería cargando...');
+      return;
+    }
+    window.Armory.open(initialTab, playerState, {
+      onStateChange: function (nextState) {
+        playerState = nextState;
+        syncLobbyUI(false);
+      },
+      onClose: function (finalState) {
+        if (finalState) playerState = finalState;
+        syncLobbyUI(false);
+      },
+      onToast: showToast
     });
   }
 
@@ -349,6 +395,7 @@
 
     bindFullscreenButton('btn-fullscreen');
     bindFullscreenButton('btn-hunt-fullscreen');
+    bindFullscreenButton('btn-armory-fullscreen');
 
     var rotateBtn = document.getElementById('btn-rotate-fullscreen');
     if (rotateBtn) {
@@ -428,13 +475,33 @@
       });
     }
 
+    var navArmasBtn = document.getElementById('btn-nav-armas');
+    if (navArmasBtn) {
+      navArmasBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        openArmory(null);
+      });
+    }
+
+    var navMunicionBtn = document.getElementById('btn-nav-municion');
+    if (navMunicionBtn) {
+      navMunicionBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        openArmory('municion');
+      });
+    }
+
     var equipBtn = document.getElementById('btn-equipment');
     if (equipBtn) {
       equipBtn.addEventListener('click', function () {
         if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
           window.AudioFX.playClick();
         }
-        showToast('EQUIPAMIENTO • ARMERÍA PRÓXIMAMENTE');
+        openArmory(null);
       });
     }
 
