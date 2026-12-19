@@ -549,7 +549,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px 2px;
+  padding: 0 4px 0;
   position: relative;
   z-index: 25;
 }
@@ -557,8 +557,9 @@ button:focus-visible {
 .league-banner {
   position: relative;
   display: inline-block;
-  height: clamp(68px, 21dvh, 96px);
-  max-width: 96%;
+  height: clamp(76px, 23.5dvh, 108px);
+  width: auto;
+  max-width: 98%;
   aspect-ratio: 1100 / 197;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
 }
@@ -576,28 +577,33 @@ button:focus-visible {
 .lb-left {
   position: absolute;
   left: 14.8%;
-  top: 32%;
+  top: 34%;
   width: 15.2%;
-  height: 52%;
+  height: 50%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1% 2% 2% 2%;
+  padding: 0 1% 0 2%;
   pointer-events: none;
 }
 
 .lb-left__rank,
 .lb-left__pts {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: flex-start;
   gap: 4px;
   white-space: nowrap;
   line-height: 1;
 }
 
+.lb-left__rank {
+  height: 48%;
+}
+
 .lb-left__pts {
-  padding-top: 2%;
+  height: 36%;
+  margin-top: auto;
 }
 
 .lb-label {
@@ -640,7 +646,7 @@ button:focus-visible {
 }
 
 .lb-title {
-  font-size: clamp(0.72rem, 2.5dvh, 1.15rem);
+  font-size: clamp(0.76rem, 2.65dvh, 1.22rem);
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -653,7 +659,7 @@ button:focus-visible {
 }
 
 .lb-subtitle {
-  font-size: clamp(0.42rem, 1.35dvh, 0.62rem);
+  font-size: clamp(0.44rem, 1.4dvh, 0.64rem);
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -665,22 +671,22 @@ button:focus-visible {
 
 .lb-right-timer {
   position: absolute;
-  left: 69.8%;
-  top: 27%;
-  width: 12.2%;
-  height: 34%;
+  left: 68.6%;
+  top: 30.5%;
+  width: 12.6%;
+  height: 31%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .lb-timer-label {
-  font-size: clamp(0.38rem, 1.15dvh, 0.52rem);
+  font-size: clamp(0.4rem, 1.2dvh, 0.56rem);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #b4c6d8;
@@ -692,7 +698,7 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: clamp(0.48rem, 1.55dvh, 0.72rem);
+  font-size: clamp(0.5rem, 1.65dvh, 0.76rem);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: #4be8ff;
@@ -708,24 +714,27 @@ button:focus-visible {
 
 .lb-right-rewards {
   position: absolute;
-  left: 82%;
-  top: 47%;
-  width: 12%;
-  height: 17%;
+  left: 80.5%;
+  top: 52.5%;
+  width: 14.2%;
+  height: 12.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  gap: 1px;
   line-height: 1;
   pointer-events: none;
 }
 
 .lb-rw-nums {
-  font-size: clamp(0.4rem, 1.25dvh, 0.56rem);
+  font-size: clamp(7px, 1.7dvh, 9.5px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.98);
+  text-shadow:
+    0 1px 2px #000000,
+    0 0 4px rgba(0, 0, 0, 0.95);
 }
 
 .lb-rw-coin {
@@ -737,26 +746,28 @@ button:focus-visible {
 }
 
 .lb-rw-label {
-  font-size: clamp(0.32rem, 0.95dvh, 0.44rem);
+  font-size: clamp(7px, 1.55dvh, 9px);
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #e6eef7;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.98);
+  text-shadow:
+    0 1px 2px #000000,
+    0 0 4px rgba(0, 0, 0, 0.95);
 }
 
 .lb-cta-hotspot {
   position: absolute;
-  left: 70.8%;
-  top: 66.0%;
-  width: 18.5%;
-  height: 18.3%;
+  left: 70.6%;
+  top: 66.2%;
+  width: 18.8%;
+  height: 17.8%;
   background: transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: clamp(0.42rem, 1.32dvh, 0.62rem);
+  font-size: clamp(0.46rem, 1.4dvh, 0.66rem);
   font-weight: 900;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -771,8 +782,8 @@ button:focus-visible {
 }
 
 .lb-cta-icon {
-  width: clamp(8px, 2.2dvh, 12px);
-  height: clamp(8px, 2.2dvh, 12px);
+  width: clamp(9px, 2.2dvh, 13px);
+  height: clamp(9px, 2.2dvh, 13px);
   display: block;
   flex-shrink: 0;
 }
@@ -2076,7 +2087,7 @@ button:focus-visible {
 
 @media (max-height: 350px) {
   .league-banner {
-    height: clamp(60px, 19.5dvh, 68px);
+    height: clamp(66px, 21.5dvh, 76px);
   }
 
   .equip-panel {
