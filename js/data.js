@@ -1,5 +1,44 @@
 'use strict';
 
+window.WEAPONS_DATA = [
+  {
+    id: 'm40_hunter',
+    name: 'M40 HUNTER',
+    power: 420,
+    zoomLevels: [4, 8],
+    zoomLabel: '4x–8x',
+    sway: 1.0,
+    model: './assets/models/remington_700.glb'
+  },
+  {
+    id: 'marlin_336',
+    name: 'MARLIN 336',
+    power: 520,
+    zoomLevels: [3, 6],
+    zoomLabel: '3x–6x',
+    sway: 0.85,
+    model: './assets/models/marlin_336.glb'
+  },
+  {
+    id: 'remington_700',
+    name: 'REMINGTON 700',
+    power: 780,
+    zoomLevels: [4, 10],
+    zoomLabel: '4x–10x',
+    sway: 0.72,
+    model: './assets/models/remington_700.glb'
+  },
+  {
+    id: 'browning_xbolt',
+    name: 'BROWNING X-BOLT',
+    power: 1150,
+    zoomLevels: [6, 14],
+    zoomLabel: '6x–14x',
+    sway: 0.58,
+    model: './assets/models/browning_xbolt.glb'
+  }
+];
+
 window.TOURS_DATA = [
   {
     id: 1,
@@ -21,8 +60,10 @@ window.TOURS_DATA = [
     maxProgress: 25,
     lose: '-2',
     prize: '150',
+    prizeCoins: 150,
     unlocked: true,
     entryFee: 75,
+    unlockRankRequired: 0,
     unlockRemaining: 0
   },
   {
@@ -45,8 +86,10 @@ window.TOURS_DATA = [
     maxProgress: 60,
     lose: '-4',
     prize: '350',
+    prizeCoins: 350,
     unlocked: false,
-    entryFee: null,
+    entryFee: 175,
+    unlockRankRequired: 10,
     unlockRemaining: 10
   },
   {
@@ -69,8 +112,10 @@ window.TOURS_DATA = [
     maxProgress: 110,
     lose: '-6',
     prize: '750',
+    prizeCoins: 750,
     unlocked: false,
-    entryFee: null,
+    entryFee: 375,
+    unlockRankRequired: 40,
     unlockRemaining: 40
   },
   {
@@ -93,8 +138,10 @@ window.TOURS_DATA = [
     maxProgress: 160,
     lose: '-9',
     prize: '2.5k',
+    prizeCoins: 2500,
     unlocked: false,
-    entryFee: null,
+    entryFee: 1200,
+    unlockRankRequired: 100,
     unlockRemaining: 100
   },
   {
@@ -117,8 +164,10 @@ window.TOURS_DATA = [
     maxProgress: 250,
     lose: '-12',
     prize: '8k',
+    prizeCoins: 8000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 4000,
+    unlockRankRequired: 200,
     unlockRemaining: 200
   },
   {
@@ -141,8 +190,10 @@ window.TOURS_DATA = [
     maxProgress: 350,
     lose: '-16',
     prize: '25k',
+    prizeCoins: 25000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 12500,
+    unlockRankRequired: 380,
     unlockRemaining: 380
   },
   {
@@ -165,8 +216,10 @@ window.TOURS_DATA = [
     maxProgress: 500,
     lose: '-22',
     prize: '80k',
+    prizeCoins: 80000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 40000,
+    unlockRankRequired: 620,
     unlockRemaining: 620
   },
   {
@@ -189,8 +242,10 @@ window.TOURS_DATA = [
     maxProgress: 650,
     lose: '-28',
     prize: '250k',
+    prizeCoins: 250000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 125000,
+    unlockRankRequired: 980,
     unlockRemaining: 980
   },
   {
@@ -213,8 +268,10 @@ window.TOURS_DATA = [
     maxProgress: 850,
     lose: '-34',
     prize: '750k',
+    prizeCoins: 750000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 375000,
+    unlockRankRequired: 1450,
     unlockRemaining: 1450
   },
   {
@@ -237,8 +294,10 @@ window.TOURS_DATA = [
     maxProgress: 1050,
     lose: '-40',
     prize: '2.5M',
+    prizeCoins: 2500000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 1250000,
+    unlockRankRequired: 2100,
     unlockRemaining: 2100
   },
   {
@@ -261,8 +320,10 @@ window.TOURS_DATA = [
     maxProgress: 1250,
     lose: '-46',
     prize: '7.5M',
+    prizeCoins: 7500000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 3750000,
+    unlockRankRequired: 2950,
     unlockRemaining: 2950
   },
   {
@@ -285,8 +346,182 @@ window.TOURS_DATA = [
     maxProgress: 1500,
     lose: '-52',
     prize: '25M',
+    prizeCoins: 25000000,
     unlocked: false,
-    entryFee: null,
+    entryFee: 12500000,
+    unlockRankRequired: 3950,
     unlockRemaining: 3950
   }
 ];
+
+(function (global) {
+  'use strict';
+
+  var SAVE_KEY = 'hunter_horizons_save_v1';
+
+  function createDefaultState() {
+    return {
+      coins: 1184,
+      gems: 31,
+      rankPoints: 5,
+      equippedWeaponId: 'm40_hunter',
+      ammoBasic: 34,
+      reservaProgress: { '1': 5 }
+    };
+  }
+
+  function toFiniteInt(val, fallback, minVal) {
+    var num = Number(val);
+    if (!isFinite(num)) return fallback;
+    var floored = Math.floor(num);
+    if (typeof minVal === 'number' && floored < minVal) return minVal;
+    return floored;
+  }
+
+  function sanitizeState(raw) {
+    var def = createDefaultState();
+    if (!raw || typeof raw !== 'object') return def;
+
+    var progressMap = {};
+    if (raw.reservaProgress && typeof raw.reservaProgress === 'object') {
+      var keys = Object.keys(raw.reservaProgress);
+      for (var i = 0; i < keys.length; i++) {
+        var k = String(keys[i]);
+        progressMap[k] = toFiniteInt(raw.reservaProgress[k], 0, 0);
+      }
+    }
+    if (typeof progressMap['1'] !== 'number') {
+      progressMap['1'] = def.reservaProgress['1'];
+    }
+
+    var weaponId = typeof raw.equippedWeaponId === 'string' && raw.equippedWeaponId
+      ? raw.equippedWeaponId
+      : def.equippedWeaponId;
+    if (!getWeapon(weaponId)) {
+      weaponId = def.equippedWeaponId;
+    }
+
+    return {
+      coins: toFiniteInt(raw.coins, def.coins, 0),
+      gems: toFiniteInt(raw.gems, def.gems, 0),
+      rankPoints: toFiniteInt(raw.rankPoints, def.rankPoints, 0),
+      equippedWeaponId: weaponId,
+      ammoBasic: toFiniteInt(raw.ammoBasic, def.ammoBasic, 0),
+      reservaProgress: progressMap
+    };
+  }
+
+  function load() {
+    try {
+      if (typeof global.localStorage !== 'undefined') {
+        var rawStr = global.localStorage.getItem(SAVE_KEY);
+        if (rawStr) {
+          return sanitizeState(JSON.parse(rawStr));
+        }
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+    return createDefaultState();
+  }
+
+  function save(state) {
+    var clean = sanitizeState(state);
+    try {
+      if (typeof global.localStorage !== 'undefined') {
+        global.localStorage.setItem(SAVE_KEY, JSON.stringify(clean));
+      }
+    } catch (e) {
+      // Ignore storage quota/privacy errors
+    }
+    return clean;
+  }
+
+  function getWeapon(weaponId) {
+    var list = global.WEAPONS_DATA || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === weaponId) return list[i];
+    }
+    return list[0] || null;
+  }
+
+  function syncTours(state) {
+    var tours = global.TOURS_DATA || [];
+    var rank = state ? toFiniteInt(state.rankPoints, 5, 0) : 5;
+    var prog = (state && state.reservaProgress) ? state.reservaProgress : { '1': 5 };
+
+    for (var i = 0; i < tours.length; i++) {
+      var t = tours[i];
+      var req = typeof t.unlockRankRequired === 'number' ? t.unlockRankRequired : 0;
+      t.unlocked = rank >= req;
+      t.unlockRemaining = Math.max(0, req - rank);
+
+      var curP = toFiniteInt(prog[String(t.id)], 0, 0);
+      var maxP = typeof t.maxProgress === 'number' && t.maxProgress > 0 ? t.maxProgress : 1;
+      t.progress = Math.max(0, Math.min(maxP, curP));
+    }
+    return tours;
+  }
+
+  function recordHuntResult(state, tour, didWin, roundsSpent) {
+    var s = sanitizeState(state);
+    var prevUnlockedIds = {};
+    var tours = global.TOURS_DATA || [];
+    for (var i = 0; i < tours.length; i++) {
+      if (s.rankPoints >= (tours[i].unlockRankRequired || 0)) {
+        prevUnlockedIds[tours[i].id] = true;
+      }
+    }
+
+    var spent = toFiniteInt(roundsSpent, 0, 0);
+    s.ammoBasic = Math.max(0, s.ammoBasic - spent);
+
+    var winPts = tour ? Math.abs(parseInt(tour.win, 10) || 5) : 5;
+    var losePts = tour ? Math.abs(parseInt(tour.lose, 10) || 2) : 2;
+    var coinsDelta = 0;
+    var rankDelta = 0;
+
+    if (didWin) {
+      coinsDelta = tour && typeof tour.prizeCoins === 'number' ? tour.prizeCoins : 150;
+      rankDelta = winPts;
+      s.coins += coinsDelta;
+      s.rankPoints += rankDelta;
+      if (tour) {
+        var tid = String(tour.id);
+        var cur = toFiniteInt(s.reservaProgress[tid], 0, 0);
+        var maxP = tour.maxProgress || 25;
+        s.reservaProgress[tid] = Math.min(maxP, cur + winPts);
+      }
+    } else {
+      rankDelta = -losePts;
+      s.rankPoints = Math.max(0, s.rankPoints - losePts);
+    }
+
+    save(s);
+    syncTours(s);
+
+    var newlyUnlocked = [];
+    for (var j = 0; j < tours.length; j++) {
+      if (!prevUnlockedIds[tours[j].id] && tours[j].unlocked) {
+        newlyUnlocked.push(tours[j].title);
+      }
+    }
+
+    return {
+      state: s,
+      coinsDelta: coinsDelta,
+      rankDelta: rankDelta,
+      newlyUnlocked: newlyUnlocked
+    };
+  }
+
+  global.PlayerStorage = {
+    SAVE_KEY: SAVE_KEY,
+    createDefaultState: createDefaultState,
+    load: load,
+    save: save,
+    getWeapon: getWeapon,
+    syncTours: syncTours,
+    recordHuntResult: recordHuntResult
+  };
+})(typeof window !== 'undefined' ? window : this);

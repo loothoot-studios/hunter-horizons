@@ -5,6 +5,9 @@
   var mmTimerId = null;
   var mmStatusIndex = 0;
 
+  var playerState = null;
+  var activeReserva = null;
+
   function showToast(message) {
     var toast = document.getElementById('locked-toast');
     var toastText = document.getElementById('locked-toast-text');
@@ -29,6 +32,52 @@
     if (toastTimerId !== null) {
       clearTimeout(toastTimerId);
       toastTimerId = null;
+    }
+  }
+
+  function formatNumber(n) {
+    var val = Math.max(0, Math.floor(Number(n) || 0));
+    try {
+      return val.toLocaleString('en-US');
+    } catch (e) {
+      return String(val);
+    }
+  }
+
+  function syncLobbyUI(refreshCarousel) {
+    if (!playerState) return;
+
+    var coinsEl = document.getElementById('hud-coins-val');
+    var gemsEl = document.getElementById('hud-gems-val');
+    var rankEl = document.getElementById('hud-rank-val');
+    var rankBadgeEl = document.getElementById('hud-rank-badge');
+    var weaponNameEl = document.getElementById('equip-weapon-name');
+    var weaponPowerEl = document.getElementById('equip-weapon-power');
+    var weaponAmmoEl = document.getElementById('equip-weapon-ammo');
+
+    if (coinsEl) coinsEl.textContent = formatNumber(playerState.coins);
+    if (gemsEl) gemsEl.textContent = formatNumber(playerState.gems);
+    if (rankEl) rankEl.textContent = String(playerState.rankPoints);
+    if (rankBadgeEl) rankBadgeEl.setAttribute('aria-label', 'Rango ' + playerState.rankPoints);
+
+    var weapon = window.PlayerStorage && typeof window.PlayerStorage.getWeapon === 'function'
+      ? window.PlayerStorage.getWeapon(playerState.equippedWeaponId)
+      : null;
+
+    if (weapon) {
+      if (weaponNameEl) weaponNameEl.textContent = weapon.name;
+      if (weaponPowerEl) weaponPowerEl.textContent = weapon.power + ' ⚡';
+    }
+    if (weaponAmmoEl) {
+      weaponAmmoEl.textContent = 'BÁSICA x' + playerState.ammoBasic;
+    }
+
+    if (window.PlayerStorage && typeof window.PlayerStorage.syncTours === 'function') {
+      window.PlayerStorage.syncTours(playerState);
+    }
+
+    if (refreshCarousel && window.Carousel && window.TOURS_DATA && typeof window.Carousel.init === 'function') {
+      window.Carousel.init(window.TOURS_DATA, handleSlideProgress, handleStartHunt);
     }
   }
 
@@ -58,52 +107,131 @@
     }
   }
 
-  function handleStartHunt(tour) {
+  function closeHuntResultModal() {
+    var modal = document.getElementById('hunt-result-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function showHuntResultModal(summary, resultInfo) {
+    var modal = document.getElementById('hunt-result-modal');
+    var panel = document.getElementById('hr-panel');
+    var titleEl = document.getElementById('hr-title');
+    var subtitleEl = document.getElementById('hr-subtitle');
+    var preyEl = document.getElementById('hr-prey');
+    var zoneEl = document.getElementById('hr-zone');
+    var distEl = document.getElementById('hr-dist');
+    var shotsEl = document.getElementById('hr-shots');
+    var coinsEl = document.getElementById('hr-reward-coins');
+    var rankEl = document.getElementById('hr-reward-rank');
+    var unlockEl = document.getElementById('hr-unlock-banner');
+
+    if (!modal) return;
+
+    var didWin = Boolean(summary && summary.won);
+    if (panel) panel.classList.toggle('is-defeat', !didWin);
+    if (titleEl) titleEl.textContent = didWin ? '¡EXPEDICIÓN COMPLETADA!' : 'EXPEDICIÓN FALLIDA';
+    if (subtitleEl && summary && summary.reserva) {
+      subtitleEl.textContent = (summary.reserva.title || 'RESERVA 1') + ' • ' + String(summary.reserva.biomeLabel || '').toUpperCase();
+    }
+    if (preyEl) preyEl.textContent = (summary.preyBagged || 0) + '/' + (summary.preyTarget || 2);
+    if (zoneEl) zoneEl.textContent = summary.bestZoneLabel || '—';
+    if (distEl) distEl.textContent = (summary.maxDistance || 0) + ' m';
+    if (shotsEl) shotsEl.textContent = (summary.roundsSpent || 0) + '/' + (summary.roundsMax || 5);
+
+    if (coinsEl) {
+      coinsEl.textContent = resultInfo.coinsDelta > 0
+        ? ('+' + formatNumber(resultInfo.coinsDelta) + ' MONEDAS')
+        : '0 MONEDAS';
+    }
+    if (rankEl) {
+      var rDelta = resultInfo.rankDelta || 0;
+      rankEl.textContent = (rDelta >= 0 ? '+' : '') + rDelta + ' PTS. DE RANGO';
+      rankEl.classList.toggle('is-pos', rDelta >= 0);
+      rankEl.classList.toggle('is-neg', rDelta < 0);
+    }
+    if (unlockEl) {
+      if (resultInfo.newlyUnlocked && resultInfo.newlyUnlocked.length > 0) {
+        unlockEl.textContent = '¡' + resultInfo.newlyUnlocked.join(', ') + ' DESBLOQUEADA!';
+        unlockEl.classList.add('is-visible');
+      } else {
+        unlockEl.classList.remove('is-visible');
+      }
+    }
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function launchExpedition(tour) {
     if (!tour) return;
+
+    if (!tour.unlocked) {
+      if (window.AudioFX && typeof window.AudioFX.playLocked === 'function') {
+        window.AudioFX.playLocked();
+      }
+      showToast('Consigue ' + (tour.unlockRemaining || 0) + ' pts. de rango para desbloquear');
+      return;
+    }
+
+    var fee = Math.max(0, Number(tour.entryFee) || 0);
+    if (playerState.coins < fee) {
+      if (window.AudioFX && typeof window.AudioFX.playLocked === 'function') {
+        window.AudioFX.playLocked();
+      }
+      showToast('MONEDAS INSUFICIENTES • CUOTA ' + formatNumber(fee));
+      return;
+    }
+
+    if (playerState.ammoBasic <= 0) {
+      playerState.ammoBasic = 10;
+      showToast('MUNICIÓN DE EMERGENCIA: +10 BÁSICA');
+    }
+
+    playerState.coins = Math.max(0, playerState.coins - fee);
+    if (window.PlayerStorage && typeof window.PlayerStorage.save === 'function') {
+      playerState = window.PlayerStorage.save(playerState);
+    }
+    activeReserva = tour;
+    syncLobbyUI(false);
 
     if (window.AudioFX && typeof window.AudioFX.playStartHunt === 'function') {
       window.AudioFX.playStartHunt();
     }
 
-    var tourLabelEl = document.getElementById('mm-tour-label');
-    var biomeLabelEl = document.getElementById('mm-biome-label');
-    var entryFeeEl = document.getElementById('mm-entry-fee');
-    var prizeEl = document.getElementById('mm-prize');
-    var statusTextEl = document.getElementById('mm-status-text');
-    var modalEl = document.getElementById('matchmaking-modal');
+    closeMatchmaking(false);
+    closeHuntResultModal();
 
-    if (tourLabelEl) tourLabelEl.textContent = tour.title || '';
-    if (biomeLabelEl) biomeLabelEl.textContent = String(tour.biomeLabel || '').toUpperCase();
-    if (entryFeeEl) entryFeeEl.textContent = String(tour.entryFee || 75);
-    if (prizeEl) prizeEl.textContent = String(tour.prize || '');
-    if (statusTextEl) statusTextEl.textContent = 'Buscando oponente...';
-
-    if (modalEl) {
-      modalEl.classList.add('is-open');
-      modalEl.setAttribute('aria-hidden', 'false');
+    if (window.Hunt3D && typeof window.Hunt3D.start === 'function') {
+      window.Hunt3D.start(tour, playerState, {
+        onExit: function () {
+          closeHuntResultModal();
+          if (window.Hunt3D && typeof window.Hunt3D.exit === 'function') {
+            window.Hunt3D.exit();
+          }
+          syncLobbyUI(true);
+        },
+        onComplete: function (summary) {
+          var resultInfo = { coinsDelta: 0, rankDelta: 0, newlyUnlocked: [] };
+          if (window.PlayerStorage && typeof window.PlayerStorage.recordHuntResult === 'function') {
+            resultInfo = window.PlayerStorage.recordHuntResult(
+              playerState,
+              summary.reserva || tour,
+              Boolean(summary.won),
+              summary.roundsSpent || 0
+            );
+            playerState = resultInfo.state;
+          }
+          syncLobbyUI(false);
+          showHuntResultModal(summary, resultInfo);
+        }
+      });
     }
+  }
 
-    clearMatchmakingTimer();
-    mmStatusIndex = 0;
-
-    var statuses = [
-      'Calibrando zona de caza...',
-      'Buscando cazador de rango similar...',
-      'Conectando con servidor de duelo...',
-      'Preparando terreno: ' + (tour.biomeLabel || ''),
-      'Buscando oponente...'
-    ];
-
-    mmTimerId = setInterval(function () {
-      if (!modalEl || !modalEl.classList.contains('is-open')) {
-        clearMatchmakingTimer();
-        return;
-      }
-      if (statusTextEl) {
-        statusTextEl.textContent = statuses[mmStatusIndex % statuses.length];
-      }
-      mmStatusIndex += 1;
-    }, 1400);
+  function handleStartHunt(tour) {
+    launchExpedition(tour);
   }
 
   function isFullscreenActive() {
@@ -169,13 +297,31 @@
   }
 
   function syncFullscreenButton() {
-    var fsBtn = document.getElementById('btn-fullscreen');
-    if (!fsBtn) return;
-
     var active = isFullscreenActive();
-    fsBtn.classList.toggle('is-fullscreen', active);
-    fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    fsBtn.setAttribute('aria-label', active ? 'Salir de pantalla completa' : 'Pantalla completa');
+    var ids = ['btn-fullscreen', 'btn-hunt-fullscreen'];
+    for (var i = 0; i < ids.length; i++) {
+      var fsBtn = document.getElementById(ids[i]);
+      if (!fsBtn) continue;
+      fsBtn.classList.toggle('is-fullscreen', active);
+      fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      fsBtn.setAttribute('aria-label', active ? 'Salir de pantalla completa' : 'Pantalla completa');
+    }
+  }
+
+  function bindFullscreenButton(id) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+      if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+        window.AudioFX.playClick();
+      }
+      if (isFullscreenActive()) {
+        await exitFullscreenMode();
+      } else {
+        await enterLandscapeFullscreen();
+      }
+      syncFullscreenButton();
+    });
   }
 
   function bindUiInteractions() {
@@ -201,20 +347,8 @@
       }
     });
 
-    var fsBtn = document.getElementById('btn-fullscreen');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', async function () {
-        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
-          window.AudioFX.playClick();
-        }
-        if (isFullscreenActive()) {
-          await exitFullscreenMode();
-        } else {
-          await enterLandscapeFullscreen();
-        }
-        syncFullscreenButton();
-      });
-    }
+    bindFullscreenButton('btn-fullscreen');
+    bindFullscreenButton('btn-hunt-fullscreen');
 
     var rotateBtn = document.getElementById('btn-rotate-fullscreen');
     if (rotateBtn) {
@@ -224,6 +358,34 @@
         }
         await enterLandscapeFullscreen();
         syncFullscreenButton();
+      });
+    }
+
+    var resLobbyBtn = document.getElementById('btn-result-lobby');
+    if (resLobbyBtn) {
+      resLobbyBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        closeHuntResultModal();
+        if (window.Hunt3D && typeof window.Hunt3D.exit === 'function') {
+          window.Hunt3D.exit();
+        }
+        syncLobbyUI(true);
+      });
+    }
+
+    var resRetryBtn = document.getElementById('btn-result-retry');
+    if (resRetryBtn) {
+      resRetryBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        var target = activeReserva || (window.TOURS_DATA && window.TOURS_DATA[0]);
+        if (target) {
+          closeHuntResultModal();
+          launchExpedition(target);
+        }
       });
     }
 
@@ -327,6 +489,13 @@
   }
 
   function initApp() {
+    if (window.PlayerStorage && typeof window.PlayerStorage.load === 'function') {
+      playerState = window.PlayerStorage.load();
+      window.PlayerStorage.syncTours(playerState);
+    } else {
+      playerState = { coins: 1184, gems: 31, rankPoints: 5, equippedWeaponId: 'm40_hunter', ammoBasic: 34, reservaProgress: { '1': 5 } };
+    }
+
     var canvas = document.getElementById('bg-canvas');
     if (window.scene3D && canvas && typeof window.scene3D.init === 'function') {
       window.scene3D.init(canvas);
@@ -336,6 +505,7 @@
       window.Carousel.init(window.TOURS_DATA, handleSlideProgress, handleStartHunt);
     }
 
+    syncLobbyUI(false);
     bindUiInteractions();
   }
 

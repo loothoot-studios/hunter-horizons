@@ -2103,3 +2103,684 @@ button:focus-visible {
     min-height: 32px;
   }
 }
+
+/* ==========================================================================
+   11. Playable 3D Hunting Screen, Mil-Dot Scope & Result Modal (Order 11)
+   ========================================================================== */
+
+.hunt-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 120;
+  display: none;
+  overflow: hidden;
+  background: #0d161d;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.hunt-screen.is-active {
+  display: block;
+}
+
+.hunt-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.hunt-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hunt-aim-pad {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Loading screen shown only during lazy vendor + GLB load */
+.hunt-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(16, 28, 38, 0.92) 0%, rgba(5, 10, 15, 0.98) 100%);
+}
+
+.hunt-loading.is-visible {
+  display: flex;
+}
+
+.hunt-loading__panel {
+  min-width: 240px;
+  max-width: 340px;
+  padding: 18px 24px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #253341 0%, #131c26 100%);
+  border: 1.5px solid #c99838;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 232, 165, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.hunt-loading__ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(156, 240, 36, 0.22);
+  border-top-color: #9cf024;
+  animation: huntSpin 0.85s linear infinite;
+}
+
+@keyframes huntSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hunt-loading__title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff2cc;
+}
+
+.hunt-loading__sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #b4cadc;
+  letter-spacing: 0.04em;
+}
+
+/* Hip-fire minimal crosshair */
+.hunt-hip-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.hunt-screen.is-scoped .hunt-hip-reticle {
+  display: none;
+}
+
+/* Pure vector crisp Mil-Dot sniper scope overlay (ZERO blur) */
+.hunt-scope-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hunt-screen.is-scoped .hunt-scope-overlay {
+  display: block;
+}
+
+.hunt-scope-mask {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0) 39%,
+    rgba(0, 0, 0, 0.32) 41.5%,
+    rgba(0, 0, 0, 0.94) 44%,
+    #000000 46.5%,
+    #000000 100%
+  );
+}
+
+.hunt-scope-svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(88dvh, 72vw);
+  height: min(88dvh, 72vw);
+  transform: translate(-50%, -50%);
+  display: block;
+}
+
+.hunt-zoom-pill {
+  position: absolute;
+  left: 50%;
+  top: calc(10px + env(safe-area-inset-top, 0px) + 40px);
+  transform: translateX(-50%);
+  z-index: 12;
+  pointer-events: auto;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #273545 0%, #101820 100%);
+  border: 1.5px solid #d4a640;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 232, 165, 0.35);
+  color: #ffe99e;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.hunt-zoom-pill:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+/* Breath / Focus stamina bar shown while scoped */
+.hunt-stamina-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: clamp(180px, 32vw, 270px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.hunt-stamina-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #d6f7c2;
+  text-shadow: 0 1px 2px #000000;
+}
+
+.hunt-stamina-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #070d12 0%, #141f29 100%);
+  border: 1.5px solid #b58d38;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+.hunt-stamina-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #a3e635 55%, #22c55e 100%);
+  transform-origin: left center;
+}
+
+/* Crisp X Hitmarker */
+.hunt-hitmarker {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%) scale(0.7);
+  z-index: 13;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.hunt-hitmarker.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.hunt-hitmarker.is-vital svg path {
+  stroke: #ff4757;
+}
+
+/* X-ray-style Vital Kill Banner */
+.hunt-vital-banner {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -10px) scale(0.92);
+  z-index: 16;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  padding: 6px 18px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(28, 12, 16, 0.94) 0%, rgba(12, 6, 9, 0.96) 100%);
+  border: 1.5px solid #ff5c6c;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 190, 198, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  text-align: center;
+}
+
+.hunt-vital-banner.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.hunt-vital-banner.is-body {
+  border-color: #eab308;
+  background: linear-gradient(180deg, rgba(36, 26, 10, 0.94) 0%, rgba(16, 12, 5, 0.96) 100%);
+}
+
+.hunt-vital-banner__kicker {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffc2c8;
+}
+
+.hunt-vital-banner.is-body .hunt-vital-banner__kicker {
+  color: #fde68a;
+}
+
+.hunt-vital-banner__main {
+  font-size: clamp(0.94rem, 3.2dvh, 1.24rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 2px 4px #000000;
+}
+
+/* Minimal Tactical Hunt Top HUD */
+.hunt-hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(7px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 6px calc(10px + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 10, 15, 0.78) 0%, rgba(5, 10, 15, 0) 100%);
+}
+
+.hunt-hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.hunt-pill {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(31, 43, 56, 0.92) 0%, rgba(12, 18, 25, 0.94) 100%);
+  border: 1px solid rgba(201, 152, 56, 0.62);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(0.68rem, 2.2dvh, 0.82rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #edf4fc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hunt-pill--btn {
+  cursor: pointer;
+  font-family: inherit;
+  color: #ffe7a1;
+}
+
+.hunt-pill--btn:active {
+  transform: scale(0.95);
+}
+
+.hunt-pill--range {
+  border-color: rgba(114, 214, 255, 0.68);
+  color: #9be8ff;
+}
+
+.hunt-pill--wind {
+  color: #d6e4f2;
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
+.hunt-pill--prey strong {
+  color: #9cf024;
+}
+
+.hunt-pill--timer strong {
+  color: #ffe285;
+}
+
+.hunt-pill--ammo strong {
+  color: #ffe074;
+}
+
+.hunt-fs-btn {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+.hunt-fs-btn .icon-fs-compress {
+  display: none;
+}
+
+.hunt-fs-btn.is-fullscreen .icon-fs-expand {
+  display: none;
+}
+
+.hunt-fs-btn.is-fullscreen .icon-fs-compress {
+  display: block;
+}
+
+/* Right-side ergonomic thumb controls */
+.hunt-controls-right {
+  position: absolute;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.hunt-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hunt-ctrl-btn {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: inherit;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.08s ease;
+}
+
+.hunt-ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+.hunt-ctrl-btn--scope {
+  width: clamp(56px, 16dvh, 66px);
+  height: clamp(56px, 16dvh, 66px);
+  background: linear-gradient(180deg, #354a60 0%, #16222e 60%, #0d141c 100%);
+  border: 2px solid #7fc8f8;
+  color: #e4f4ff;
+  font-size: 0.6rem;
+}
+
+.hunt-ctrl-btn--scope.is-active {
+  background: linear-gradient(180deg, #1d6480 0%, #0e3a4d 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.hunt-ctrl-btn--breath {
+  width: clamp(54px, 15.5dvh, 64px);
+  height: clamp(54px, 15.5dvh, 64px);
+  background: linear-gradient(180deg, #2b4a35 0%, #14261a 100%);
+  border: 2px solid #7ee081;
+  color: #d6ffd8;
+  font-size: 0.56rem;
+  opacity: 0.42;
+}
+
+.hunt-screen.is-scoped .hunt-ctrl-btn--breath {
+  opacity: 1;
+}
+
+.hunt-ctrl-btn--breath.is-holding {
+  background: linear-gradient(180deg, #3d8e28 0%, #1e4d12 100%);
+  border-color: #b7ff63;
+  color: #ffffff;
+}
+
+.hunt-ctrl-btn--fire {
+  width: clamp(68px, 20dvh, 84px);
+  height: clamp(68px, 20dvh, 84px);
+  background: linear-gradient(180deg, #ff7056 0%, #cf2828 52%, #7f1010 100%);
+  border: 2.5px solid #ffd29d;
+  color: #ffffff;
+  font-size: 0.64rem;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
+}
+
+.hunt-ctrl-btn--fire.is-cycling {
+  background: linear-gradient(180deg, #4b5563 0%, #272f3a 100%);
+  border-color: #9ca3af;
+  opacity: 0.78;
+}
+
+.hunt-ctrl-btn__cd {
+  font-size: 0.56rem;
+  color: #ffe58a;
+  line-height: 1;
+}
+
+/* Bolt chambering / low-ammo subtle notice on left bottom */
+.hunt-hint-pill {
+  position: absolute;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 12;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(8, 14, 20, 0.72);
+  border: 1px solid rgba(160, 190, 215, 0.28);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #c2d6e8;
+  pointer-events: none;
+}
+
+.hunt-screen.is-scoped .hunt-hint-pill {
+  display: none;
+}
+
+/* Expedition Result Modal (AAA gunmetal + gold + emerald) */
+.hunt-result-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: radial-gradient(circle at center, rgba(10, 20, 30, 0.88) 0%, rgba(3, 7, 12, 0.96) 100%);
+}
+
+.hunt-result-modal.is-open {
+  display: flex;
+}
+
+.hr-panel {
+  width: 100%;
+  max-width: 470px;
+  border-radius: 14px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #273444 0%, #151e29 55%, #0d131a 100%);
+  border: 2px solid #d4a13c;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 232, 165, 0.42),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hr-panel.is-defeat {
+  border-color: #b4535a;
+}
+
+.hr-header {
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 215, 115, 0.24);
+  padding-bottom: 6px;
+}
+
+.hr-title {
+  font-size: clamp(1.15rem, 4dvh, 1.48rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffe285;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+}
+
+.hr-panel.is-defeat .hr-title {
+  color: #ff949c;
+}
+
+.hr-subtitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #b8cde0;
+}
+
+.hr-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.hr-stat {
+  padding: 6px 5px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #101720 0%, #090e14 100%);
+  border: 1px solid rgba(155, 185, 215, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.hr-stat__k {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #9cb4ca;
+}
+
+.hr-stat__v {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-rewards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(16, 40, 22, 0.78) 0%, rgba(16, 30, 44, 0.85) 50%, rgba(44, 34, 12, 0.78) 100%);
+  border: 1px solid rgba(212, 161, 60, 0.4);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.hr-reward-coins {
+  color: #ffe270;
+}
+
+.hr-reward-rank.is-pos {
+  color: #8af527;
+}
+
+.hr-reward-rank.is-neg {
+  color: #ff6b74;
+}
+
+.hr-unlock-banner {
+  display: none;
+  text-align: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #275b1c 0%, #15340f 100%);
+  border: 1px solid #9cf024;
+  color: #e8ffc8;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.hr-unlock-banner.is-visible {
+  display: block;
+}
+
+.hr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hr-btn {
+  height: 38px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.hr-btn:active {
+  transform: scale(0.96);
+}
+
+.hr-btn--lobby {
+  background: linear-gradient(180deg, #3c4f63 0%, #1f2b38 100%);
+  border: 1.5px solid #8ea8c2;
+  box-shadow: 0 3px 0 #0d141c, inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #f0f6fc;
+}
+
+.hr-btn--retry {
+  background: linear-gradient(180deg, #a7f232 0%, #64c90e 48%, #479e05 52%, #367d03 100%);
+  border: 1.5px solid #c6ff68;
+  box-shadow: 0 3px 0 #1b4402, inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  color: #ffffff;
+  text-shadow: 0 2px 0 #163b01;
+}
+

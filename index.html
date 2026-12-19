@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=10">
+  <link rel="stylesheet" href="./css/styles.css?v=11">
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -52,7 +52,7 @@
 
         <h1 class="profile-name">Guest57107</h1>
 
-        <div class="hud-rank-badge" aria-label="Rango 5">
+        <div id="hud-rank-badge" class="hud-rank-badge" aria-label="Rango 5">
           <svg viewBox="0 0 36 40" width="22" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
               <linearGradient id="shield-border-grad" x1="3" y1="2" x2="33" y2="38" gradientUnits="userSpaceOnUse">
@@ -70,7 +70,7 @@
             <path d="M18 5.2L29.8 8.7V19.3C29.8 26.6 24.6 31.8 18 34.5C11.4 31.8 6.2 26.6 6.2 19.3V8.7L18 5.2Z" fill="url(#shield-green-grad)"/>
             <path d="M7.5 10.2L18 7L28.5 10.2" stroke="#A7F3D0" stroke-opacity="0.55" stroke-width="1" stroke-linecap="round"/>
           </svg>
-          <span class="hud-rank-num">5</span>
+          <span id="hud-rank-val" class="hud-rank-num">5</span>
         </div>
       </div>
 
@@ -78,7 +78,7 @@
         <div class="hud-currencies">
           <div class="currency-pill currency-pill--coins">
             <button type="button" class="hud-plus-btn" data-hud-action="coins" aria-label="Añadir monedas">+</button>
-            <span class="currency-value">1,184</span>
+            <span id="hud-coins-val" class="currency-value">1,184</span>
             <span class="currency-icon currency-icon--coin" aria-hidden="true">
               <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -109,7 +109,7 @@
 
           <div class="currency-pill currency-pill--rubies">
             <button type="button" class="hud-plus-btn" data-hud-action="rubies" aria-label="Añadir gemas rojas">+</button>
-            <span class="currency-value">31</span>
+            <span id="hud-gems-val" class="currency-value">31</span>
             <span class="currency-icon currency-icon--ruby" aria-hidden="true">
               <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -321,7 +321,7 @@
               <span class="equip-panel__rifle-wrap">
                 <img class="equip-panel__rifle" src="./assets/ui/ui_rifle_m40.webp" alt="M40 Hunter" draggable="false">
               </span>
-              <strong class="equip-panel__name">M40 HUNTER</strong>
+              <strong id="equip-weapon-name" class="equip-panel__name">M40 HUNTER</strong>
               <span class="equip-panel__stats">
                 <span class="equip-stat">
                   <svg viewBox="0 0 20 20" width="11" height="11" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -330,7 +330,7 @@
                     <circle cx="10" cy="10" r="1.5" fill="currentColor"/>
                   </svg>
                   <span class="equip-stat__k">POTENCIA:</span>
-                  <strong class="equip-stat__v equip-stat__v--gold">420 ⚡</strong>
+                  <strong id="equip-weapon-power" class="equip-stat__v equip-stat__v--gold">420 ⚡</strong>
                 </span>
                 <span class="equip-stat">
                   <svg viewBox="0 0 20 20" width="11" height="11" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -340,7 +340,7 @@
                     <path d="M11.2 8L13 3.5L14.8 8H11.2Z" fill="currentColor"/>
                   </svg>
                   <span class="equip-stat__k">MUNICIÓN:</span>
-                  <strong class="equip-stat__v">BÁSICA x34</strong>
+                  <strong id="equip-weapon-ammo" class="equip-stat__v">BÁSICA x34</strong>
                 </span>
               </span>
             </span>
@@ -460,6 +460,165 @@
     </div>
   </div>
 
+  <section id="hunt-screen" class="hunt-screen" aria-hidden="true" aria-label="Escena de caza 3D">
+    <div id="hunt-canvas-wrap" class="hunt-canvas-wrap"></div>
+    <div id="hunt-aim-pad" class="hunt-aim-pad"></div>
+
+    <div id="hunt-loading" class="hunt-loading" aria-hidden="true">
+      <div class="hunt-loading__panel">
+        <div class="hunt-loading__ring" aria-hidden="true"></div>
+        <div id="hunt-loading-title" class="hunt-loading__title">RESERVA 1 • VALLE ALPINO</div>
+        <div id="hunt-loading-sub" class="hunt-loading__sub">Cargando escenario 3D y óptica...</div>
+      </div>
+    </div>
+
+    <div id="hunt-hip-reticle" class="hunt-hip-reticle" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 3V11M18 25V33M3 18H11M25 18H33" stroke="rgba(255,255,255,0.85)" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="2" fill="#9cf024"/>
+      </svg>
+    </div>
+
+    <div id="hunt-scope-overlay" class="hunt-scope-overlay" aria-hidden="true">
+      <div class="hunt-scope-mask"></div>
+      <svg class="hunt-scope-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="200" cy="200" r="184" stroke="rgba(20,26,32,0.95)" stroke-width="10"/>
+        <circle cx="200" cy="200" r="176" stroke="rgba(165,195,215,0.38)" stroke-width="1.2"/>
+        <!-- Heavy outer duplex posts -->
+        <path d="M18 200H118M282 200H382M200 18V118M200 282V382" stroke="#0b0f12" stroke-width="4.2" stroke-linecap="square"/>
+        <!-- Crisp fine Mil-Dot hairlines -->
+        <path d="M118 200H194M206 200H282M200 118V194M200 206V282" stroke="rgba(12,16,20,0.95)" stroke-width="1.35"/>
+        <!-- Horizontal Mil-Dots -->
+        <circle cx="140" cy="200" r="2" fill="#0d1114"/>
+        <circle cx="160" cy="200" r="2" fill="#0d1114"/>
+        <circle cx="180" cy="200" r="2" fill="#0d1114"/>
+        <circle cx="220" cy="200" r="2" fill="#0d1114"/>
+        <circle cx="240" cy="200" r="2" fill="#0d1114"/>
+        <circle cx="260" cy="200" r="2" fill="#0d1114"/>
+        <!-- Vertical elevation & bullet-drop stadia -->
+        <circle cx="200" cy="140" r="2" fill="#0d1114"/>
+        <circle cx="200" cy="160" r="2" fill="#0d1114"/>
+        <circle cx="200" cy="180" r="2" fill="#0d1114"/>
+        <path d="M188 220H212M191 240H209M186 260H214M193 280H207" stroke="rgba(12,16,20,0.92)" stroke-width="1.2"/>
+        <!-- Rangefinder bottom ticks -->
+        <path d="M150 295H180M150 291V299M180 291V299M220 295H250M220 291V299M250 291V299" stroke="rgba(155,215,245,0.35)" stroke-width="1"/>
+        <!-- Fine illuminated aiming dot -->
+        <circle cx="200" cy="200" r="3.4" stroke="rgba(255,60,76,0.55)" stroke-width="1"/>
+        <circle cx="200" cy="200" r="1.9" fill="#ff3b4a"/>
+      </svg>
+
+      <button type="button" id="btn-hunt-zoom" class="hunt-zoom-pill">ZOOM 4x</button>
+
+      <div id="hunt-stamina-wrap" class="hunt-stamina-wrap">
+        <span class="hunt-stamina-label">PULMÓN / ESTABILIDAD</span>
+        <div class="hunt-stamina-track">
+          <div id="hunt-stamina-fill" class="hunt-stamina-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hunt-hitmarker" class="hunt-hitmarker" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 7L13 13M29 7L23 13M7 29L13 23M29 29L23 23" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div id="hunt-vital-banner" class="hunt-vital-banner" aria-live="polite">
+      <span id="hunt-vital-kicker" class="hunt-vital-banner__kicker">TIRO VITAL</span>
+      <strong id="hunt-vital-main" class="hunt-vital-banner__main">CORAZÓN • 118 m</strong>
+    </div>
+
+    <header class="hunt-hud-top">
+      <div class="hunt-hud-group">
+        <button type="button" id="btn-hunt-exit" class="hunt-pill hunt-pill--btn">← SALIR</button>
+        <div class="hunt-pill hunt-pill--prey">PRESAS: <strong id="hunt-prey-count">0/2</strong></div>
+        <div class="hunt-pill hunt-pill--timer"><strong id="hunt-timer">01:15</strong></div>
+      </div>
+
+      <div class="hunt-hud-group">
+        <div class="hunt-pill hunt-pill--range"><span id="hunt-range">-- m</span></div>
+        <div class="hunt-pill hunt-pill--wind"><span id="hunt-wind">VIENTO 2.6 m/s →</span></div>
+      </div>
+
+      <div class="hunt-hud-group">
+        <div class="hunt-pill hunt-pill--ammo"><strong id="hunt-ammo">5/5 • BÁSICA 34</strong></div>
+        <button type="button" id="btn-hunt-fullscreen" class="hunt-pill hunt-pill--btn hunt-fs-btn" aria-label="Pantalla completa">
+          <svg class="icon-fs-expand" viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-fs-compress" viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hunt-hint-pill">ARRASTRA PARA APUNTAR</div>
+
+    <div class="hunt-controls-right">
+      <div class="hunt-ctrl-row">
+        <button type="button" id="btn-hunt-breath" class="hunt-ctrl-btn hunt-ctrl-btn--breath" aria-label="Contener respiración">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 4V11M12 11C10.5 9.2 8 8.5 6.2 9.5C4.5 10.5 3.8 13.5 4.2 16.5C4.5 18.6 6 19.6 7.8 19.2C9.4 18.8 10.8 17.5 11.2 15.5V11M12 11C13.5 9.2 16 8.5 17.8 9.5C19.5 10.5 20.2 13.5 19.8 16.5C19.5 18.6 18 19.6 16.2 19.2C14.6 18.8 13.2 17.5 12.8 15.5V11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>PULMÓN</span>
+        </button>
+        <button type="button" id="btn-hunt-scope" class="hunt-ctrl-btn hunt-ctrl-btn--scope" aria-label="Activar mira telescópica">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 2V6.5M12 17.5V22M2 12H6.5M17.5 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+          </svg>
+          <span>MIRA</span>
+        </button>
+      </div>
+      <button type="button" id="btn-hunt-fire" class="hunt-ctrl-btn hunt-ctrl-btn--fire" aria-label="Disparar rifle">
+        <span>DISPARAR</span>
+        <span id="hunt-fire-cd" class="hunt-ctrl-btn__cd"></span>
+      </button>
+    </div>
+  </section>
+
+  <div id="hunt-result-modal" class="hunt-result-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="hr-title">
+    <div id="hr-panel" class="hr-panel">
+      <div class="hr-header">
+        <h2 id="hr-title" class="hr-title">¡EXPEDICIÓN COMPLETADA!</h2>
+        <div id="hr-subtitle" class="hr-subtitle">RESERVA 1 • VALLE ALPINO</div>
+      </div>
+
+      <div class="hr-stats-grid">
+        <div class="hr-stat">
+          <span class="hr-stat__k">PRESAS</span>
+          <strong id="hr-prey" class="hr-stat__v">2/2</strong>
+        </div>
+        <div class="hr-stat">
+          <span class="hr-stat__k">MEJOR TIRO</span>
+          <strong id="hr-zone" class="hr-stat__v">VITAL</strong>
+        </div>
+        <div class="hr-stat">
+          <span class="hr-stat__k">DIST. MÁX.</span>
+          <strong id="hr-dist" class="hr-stat__v">118 m</strong>
+        </div>
+        <div class="hr-stat">
+          <span class="hr-stat__k">DISPAROS</span>
+          <strong id="hr-shots" class="hr-stat__v">2/5</strong>
+        </div>
+      </div>
+
+      <div class="hr-rewards">
+        <span id="hr-reward-coins" class="hr-reward-coins">+150 MONEDAS</span>
+        <span id="hr-reward-rank" class="hr-reward-rank is-pos">+5 PTS. DE RANGO</span>
+      </div>
+
+      <div id="hr-unlock-banner" class="hr-unlock-banner"></div>
+
+      <div class="hr-actions">
+        <button type="button" id="btn-result-lobby" class="hr-btn hr-btn--lobby">VOLVER AL LOBBY</button>
+        <button type="button" id="btn-result-retry" class="hr-btn hr-btn--retry">OTRA EXPEDICIÓN</button>
+      </div>
+    </div>
+  </div>
+
   <div id="locked-toast" class="locked-toast" role="status" aria-live="polite" aria-hidden="true">
     <span id="locked-toast-icon" class="locked-toast__icon" aria-hidden="true">
       <svg viewBox="0 0 16 18" width="14" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -490,10 +649,11 @@
     </div>
   </div>
 
-  <script src="./js/data.js?v=10"></script>
-  <script src="./js/audio.js?v=10"></script>
-  <script src="./js/scene3d.js?v=10"></script>
-  <script src="./js/carousel.js?v=10"></script>
-  <script src="./js/app.js?v=10"></script>
+  <script src="./js/data.js?v=11"></script>
+  <script src="./js/audio.js?v=11"></script>
+  <script src="./js/scene3d.js?v=11"></script>
+  <script src="./js/carousel.js?v=11"></script>
+  <script src="./js/hunt3d.js?v=11"></script>
+  <script src="./js/app.js?v=11"></script>
 </body>
 </html>
