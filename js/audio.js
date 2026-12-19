@@ -767,6 +767,95 @@
     }
   }
 
+  // Rapid muffled hoofbeats + brush rustle burst when prey starts fleeing
+  function playDeerSpook() {
+    try {
+      var ctx = ensureContext();
+      if (!ctx || !masterGain) return;
+      var now = ctx.currentTime;
+      var nBuf = buildNoiseBuffer(ctx);
+
+      // Brush rustle burst
+      var rustle = ctx.createBufferSource();
+      rustle.buffer = nBuf;
+      var rBp = ctx.createBiquadFilter();
+      rBp.type = 'bandpass';
+      rBp.frequency.setValueAtTime(1600, now);
+      rBp.Q.setValueAtTime(1.1, now);
+      var rGain = ctx.createGain();
+      rGain.gain.setValueAtTime(0.0001, now);
+      rGain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+      rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
+      rustle.connect(rBp);
+      rBp.connect(rGain);
+      rGain.connect(masterGain);
+      rustle.start(now);
+      rustle.stop(now + 0.12);
+
+      // 4 staggered hoofbeat thumps accelerating into gallop
+      var offsets = [0.02, 0.11, 0.21, 0.30];
+      for (var i = 0; i < offsets.length; i++) {
+        var t = now + offsets[i];
+        var osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(135 - i * 8, t);
+        osc.frequency.exponentialRampToValueAtTime(48, t + 0.065);
+
+        var lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(280, t);
+
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.20 - i * 0.025, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.072);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 0.08);
+      }
+    } catch (e) {
+      // Fail silently
+    }
+  }
+
+  // Crisp ascending metallic counter chime for X-ray score breakdown
+  function playScoreTally() {
+    try {
+      var ctx = ensureContext();
+      if (!ctx || !masterGain) return;
+      var now = ctx.currentTime;
+
+      var notes = [
+        { freq: 740, offset: 0.0, dur: 0.14, gain: 0.12 },
+        { freq: 1110, offset: 0.065, dur: 0.18, gain: 0.13 },
+        { freq: 1480, offset: 0.13, dur: 0.26, gain: 0.14 }
+      ];
+
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        var t = now + n.offset;
+        var osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, t);
+
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(n.gain, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n.dur);
+
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + n.dur + 0.01);
+      }
+    } catch (e) {
+      // Fail silently
+    }
+  }
+
   global.AudioFX = {
     playClick: playClick,
     playSlide: playSlide,
@@ -778,6 +867,8 @@
     playHeartbeat: playHeartbeat,
     playVitalHit: playVitalHit,
     playVictory: playVictory,
-    playDefeat: playDefeat
+    playDefeat: playDefeat,
+    playDeerSpook: playDeerSpook,
+    playScoreTally: playScoreTally
   };
 })(typeof window !== 'undefined' ? window : this);

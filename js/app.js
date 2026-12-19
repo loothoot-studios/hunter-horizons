@@ -142,14 +142,23 @@
 
     var didWin = Boolean(summary && summary.won);
     if (panel) panel.classList.toggle('is-defeat', !didWin);
-    if (titleEl) titleEl.textContent = didWin ? '¡EXPEDICIÓN COMPLETADA!' : 'EXPEDICIÓN FALLIDA';
-    if (subtitleEl && summary && summary.reserva) {
-      subtitleEl.textContent = (summary.reserva.title || 'RESERVA 1') + ' • ' + String(summary.reserva.biomeLabel || '').toUpperCase();
+    if (titleEl) titleEl.textContent = didWin ? '¡VICTORIA DE CAZA!' : 'DERROTA EN LA RESERVA';
+    if (subtitleEl && summary) {
+      var resLabel = (summary.reserva && summary.reserva.title) ? summary.reserva.title : 'RESERVA 1';
+      var spLabel = summary.spotName || (summary.reserva ? String(summary.reserva.biomeLabel || '').toUpperCase() : '');
+      subtitleEl.textContent = resLabel + (spLabel ? (' • ' + spLabel) : '');
     }
-    if (preyEl) preyEl.textContent = (summary.preyBagged || 0) + '/' + (summary.preyTarget || 2);
+    var pvpScoreEl = document.getElementById('hr-pvp-score');
+    if (pvpScoreEl && summary) {
+      var pSc = formatNumber(summary.playerScore || 0);
+      var rSc = formatNumber(summary.rivalScore || 0);
+      var rName = summary.rivalName || 'Rival';
+      pvpScoreEl.textContent = 'Guest57107 ' + pSc + ' — ' + rSc + ' ' + rName;
+    }
+    if (preyEl) preyEl.textContent = (summary.preyBagged || 0) + '/' + (summary.preyTarget || 3);
     if (zoneEl) zoneEl.textContent = summary.bestZoneLabel || '—';
     if (distEl) distEl.textContent = (summary.maxDistance || 0) + ' m';
-    if (shotsEl) shotsEl.textContent = (summary.roundsSpent || 0) + '/' + (summary.roundsMax || 5);
+    if (shotsEl) shotsEl.textContent = (summary.roundsSpent || 0) + '/' + (summary.roundsMax || 9);
 
     if (coinsEl) {
       coinsEl.textContent = resultInfo.coinsDelta > 0
