@@ -42,6 +42,7 @@
 
   var viewportEl = null;
   var trackEl = null;
+  var dotsEl = null;
   var toursData = [];
   var count = 0;
   var maxIndex = 0;
@@ -52,8 +53,11 @@
   // Pre-allocated element and state arrays outside rAF
   var cardEls = [];
   var dimEls = [];
+  var dotEls = [];
+  var dotCount = 0;
+  var activeDot = 0;
   var cardVisibility = [];
-  var cardStep = 276;
+  var cardStep = 300;
 
   // Numeric motion state
   var currentPos = 0;
@@ -106,6 +110,50 @@
       .replace(/'/g, '&#39;');
   }
 
+  var CARD_FRAME_SPRITE = './assets/ui/ui_card_frame.webp';
+
+  function buildDots() {
+    dotEls.length = 0;
+    dotCount = 0;
+    activeDot = 0;
+
+    if (!dotsEl) return;
+    dotsEl.innerHTML = '';
+
+    var totalDots = Math.min(4, Math.max(1, Math.ceil(count / 3)));
+    var fragment = document.createDocumentFragment();
+
+    for (var d = 0; d < totalDots; d++) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'carousel-dot' + (d === 0 ? ' is-active' : '');
+      dot.setAttribute('data-dot-index', String(d));
+      dot.setAttribute('aria-label', 'Grupo ' + (d + 1));
+      (function (dotIdx) {
+        dot.addEventListener('click', function () {
+          goToIndex(dotIdx * 3);
+        });
+      })(d);
+      dotEls[d] = dot;
+      fragment.appendChild(dot);
+    }
+
+    dotCount = totalDots;
+    dotsEl.appendChild(fragment);
+  }
+
+  function syncActiveDot(slideIdx) {
+    if (dotCount <= 0) return;
+    var nextDot = Math.floor(slideIdx / 3);
+    if (nextDot < 0) nextDot = 0;
+    if (nextDot >= dotCount) nextDot = dotCount - 1;
+    if (nextDot !== activeDot) {
+      if (dotEls[activeDot]) dotEls[activeDot].classList.remove('is-active');
+      if (dotEls[nextDot]) dotEls[nextDot].classList.add('is-active');
+      activeDot = nextDot;
+    }
+  }
+
   function buildCards() {
     trackEl.innerHTML = '';
     cardEls.length = count;
@@ -120,10 +168,15 @@
       var maxP = tour.maxProgress > 0 ? tour.maxProgress : 1;
       var pct = Math.max(0, Math.min(100, (tour.progress / maxP) * 100)).toFixed(2);
 
+      var winDisplay = String(tour.win == null ? '' : tour.win);
+      if (winDisplay && winDisplay.charAt(0) !== '+' && winDisplay.charAt(0) !== '-') {
+        winDisplay = '+' + winDisplay;
+      }
+
       var article = document.createElement('article');
       article.className =
         'tour-card ' +
-        (tour.unlocked ? 'tour-card--unlocked' : 'tour-card--locked') +
+        (tour.unlocked ? 'tour-card--unlocked tour-card--sprite' : 'tour-card--locked') +
         (idx === 0 ? ' is-active' : '');
       article.setAttribute('data-tour-id', String(tour.id));
       article.setAttribute('data-index', String(idx));
@@ -137,58 +190,61 @@
         '--sky-mid:' + (c.skyMid || '#49617d') + ';' +
         '--ground-dark:' + (c.groundDark || '#1c2026') + ';';
 
-      var lockHtml = !tour.unlocked
-        ? '<div class="tour-card__lock-emblem" aria-hidden="true">' +
-          '<div class="tour-card__lock-oct-outer">' +
-          '<div class="tour-card__lock-oct-inner">' + PADLOCK_SVG + '</div>' +
+      if (tour.unlocked) {
+        article.innerHTML =
+          '<div class="tour-card__sprite-shell">' +
+          '<div class="tour-card__media tour-card__window is-loading">' +
+          '<div class="tour-card__placeholder" aria-hidden="true"><div class="tour-card__atmo-glow"></div><div class="tour-card__atmo-horizon"></div><div class="tour-card__biome-badge"><span class="tour-card__biome-kicker">BIOMA</span><span class="tour-card__biome-name">' + escapeHtml(tour.biomeLabel) + '</span></div></div>' +
+          '<img class="tour-card__img" alt="' + escapeHtml(tour.title) + ' — ' + escapeHtml(tour.biomeLabel) + '" draggable="false" loading="eager" />' +
+          '<div class="tour-card__vignette"></div>' +
+          '<div class="tour-card__prize"><span class="tour-card__prize-label">PREMIO</span><span class="tour-card__prize-row"><span class="tour-card__prize-coin" aria-hidden="true">' + COIN_SVG + '</span><span class="tour-card__prize-amount">' + escapeHtml(tour.prize) + '</span></span></div>' +
           '</div>' +
-          '</div>'
-        : '';
-
-      var winDisplay = String(tour.win == null ? '' : tour.win);
-      if (winDisplay && winDisplay.charAt(0) !== '+' && winDisplay.charAt(0) !== '-') {
-        winDisplay = '+' + winDisplay;
-      }
-
-      var footerHtml = tour.unlocked
-        ? '<div class="tour-card__entry-fee">' +
+          '<img class="tour-card__frame-sprite" src="' + CARD_FRAME_SPRITE + '" alt="" aria-hidden="true" draggable="false" />' +
+          '<div class="tour-card__sprite-tab"><span>' + escapeHtml(tour.title) + '</span></div>' +
+          '<div class="tour-card__sprite-stats">' +
+          '<div class="tour-stat tour-stat--win"><span class="tour-stat__label">GANAR</span><span class="tour-stat__value">' + escapeHtml(winDisplay) + '</span></div>' +
+          '<div class="tour-progress"><span class="tour-progress__trophy" aria-hidden="true">' + TROPHY_SVG + '</span><div class="tour-progress__bar"><div class="tour-progress__fill" style="width:' + pct + '%"></div><span class="tour-progress__text">' + escapeHtml(tour.progress) + '/' + escapeHtml(tour.maxProgress) + '</span></div></div>' +
+          '<div class="tour-stat tour-stat--lose"><span class="tour-stat__label">PERDER</span><span class="tour-stat__value">' + escapeHtml(tour.lose) + '</span></div>' +
+          '</div>' +
+          '<div class="tour-card__sprite-fee">' +
           '<span class="tour-card__entry-label">CUOTA</span>' +
           '<span class="fee-coin-icon" aria-hidden="true">' + MINI_COIN_SVG + '</span>' +
           '<strong>' + escapeHtml(tour.entryFee) + '</strong>' +
           '</div>' +
-          '<button type="button" class="btn-start-hunt" data-start-hunt="' + escapeHtml(tour.id) + '">' +
-          '<span class="btn-start-hunt__shine" aria-hidden="true"></span>' +
-          '<span class="btn-start-hunt__title">EXPEDICIÓN</span>' +
-          '</button>'
-        : '<div class="tour-card__unlock-req">' +
+          '<button type="button" class="btn-expedition btn-start-hunt" data-start-hunt="' + escapeHtml(tour.id) + '">' +
+          '<span class="btn-expedition__label">EXPEDICIÓN</span>' +
+          '</button>' +
+          '<div class="tour-card__dim-overlay" aria-hidden="true"></div>' +
+          '</div>';
+      } else {
+        article.innerHTML =
+          '<div class="tour-card__locked-shell">' +
+          '<div class="tour-card__tab"><span class="tour-card__tab-text">' + escapeHtml(tour.title) + '</span></div>' +
+          '<div class="tour-card__body">' +
+          '<div class="tour-card__dim-overlay" aria-hidden="true"></div>' +
+          '<div class="tour-card__stats">' +
+          '<div class="tour-stat tour-stat--win"><span class="tour-stat__label">GANAR</span><span class="tour-stat__value">' + escapeHtml(winDisplay) + '</span></div>' +
+          '<div class="tour-progress"><span class="tour-progress__trophy" aria-hidden="true">' + TROPHY_SVG + '</span><div class="tour-progress__bar"><div class="tour-progress__fill" style="width:' + pct + '%"></div><span class="tour-progress__text">' + escapeHtml(tour.progress) + '/' + escapeHtml(tour.maxProgress) + '</span></div></div>' +
+          '<div class="tour-stat tour-stat--lose"><span class="tour-stat__label">PERDER</span><span class="tour-stat__value">' + escapeHtml(tour.lose) + '</span></div>' +
+          '</div>' +
+          '<div class="tour-card__media is-loading">' +
+          '<div class="tour-card__placeholder" aria-hidden="true"><div class="tour-card__atmo-glow"></div><div class="tour-card__atmo-horizon"></div><div class="tour-card__biome-badge"><span class="tour-card__biome-kicker">BIOMA</span><span class="tour-card__biome-name">' + escapeHtml(tour.biomeLabel) + '</span></div></div>' +
+          '<img class="tour-card__img" alt="' + escapeHtml(tour.title) + ' — ' + escapeHtml(tour.biomeLabel) + '" draggable="false" loading="' + (idx < 3 ? 'eager' : 'lazy') + '" />' +
+          '<div class="tour-card__vignette"></div>' +
+          '<div class="tour-card__lock-emblem" aria-hidden="true"><div class="tour-card__lock-oct-outer"><div class="tour-card__lock-oct-inner">' + PADLOCK_SVG + '</div></div></div>' +
+          '<div class="tour-card__prize"><span class="tour-card__prize-label">PREMIO</span><span class="tour-card__prize-row"><span class="tour-card__prize-coin" aria-hidden="true">' + COIN_SVG + '</span><span class="tour-card__prize-amount">' + escapeHtml(tour.prize) + '</span></span></div>' +
+          '</div>' +
+          '<div class="tour-card__footer tour-card__footer--locked">' +
+          '<div class="tour-card__unlock-req">' +
           '<span>CONSIGUE</span>' +
           '<strong class="tour-card__unlock-num">' + escapeHtml(tour.unlockRemaining) + '</strong>' +
           '<span class="tour-card__unlock-trophy" aria-hidden="true">' + MINI_TROPHY_SVG + '</span>' +
           '<span>PTS. DE RANGO</span>' +
+          '</div>' +
+          '</div>' +
+          '</div>' +
           '</div>';
-
-      var footerClass = tour.unlocked
-        ? 'tour-card__footer tour-card__footer--unlocked'
-        : 'tour-card__footer tour-card__footer--locked';
-
-      article.innerHTML =
-        '<div class="tour-card__tab"><span class="tour-card__tab-text">' + escapeHtml(tour.title) + '</span></div>' +
-        '<div class="tour-card__body">' +
-        '<div class="tour-card__dim-overlay" aria-hidden="true"></div>' +
-        '<div class="tour-card__stats">' +
-        '<div class="tour-stat tour-stat--win"><span class="tour-stat__label">GANAR</span><span class="tour-stat__value">' + escapeHtml(winDisplay) + '</span></div>' +
-        '<div class="tour-progress"><span class="tour-progress__trophy" aria-hidden="true">' + TROPHY_SVG + '</span><div class="tour-progress__bar"><div class="tour-progress__fill" style="width:' + pct + '%"></div><span class="tour-progress__text">' + escapeHtml(tour.progress) + '/' + escapeHtml(tour.maxProgress) + '</span></div></div>' +
-        '<div class="tour-stat tour-stat--lose"><span class="tour-stat__label">PERDER</span><span class="tour-stat__value">' + escapeHtml(tour.lose) + '</span></div>' +
-        '</div>' +
-        '<div class="tour-card__media is-loading">' +
-        '<div class="tour-card__placeholder" aria-hidden="true"><div class="tour-card__atmo-glow"></div><div class="tour-card__atmo-horizon"></div><div class="tour-card__biome-badge"><span class="tour-card__biome-kicker">BIOMA</span><span class="tour-card__biome-name">' + escapeHtml(tour.biomeLabel) + '</span></div></div>' +
-        '<img class="tour-card__img" alt="' + escapeHtml(tour.title) + ' — ' + escapeHtml(tour.biomeLabel) + '" draggable="false" loading="' + (idx < 3 ? 'eager' : 'lazy') + '" />' +
-        '<div class="tour-card__vignette"></div>' +
-        lockHtml +
-        '<div class="tour-card__prize"><span class="tour-card__prize-label">PREMIO</span><span class="tour-card__prize-row"><span class="tour-card__prize-coin" aria-hidden="true">' + COIN_SVG + '</span><span class="tour-card__prize-amount">' + escapeHtml(tour.prize) + '</span></span></div>' +
-        '</div>' +
-        '<div class="' + footerClass + '">' + footerHtml + '</div>' +
-        '</div>';
+      }
 
       var mediaEl = article.querySelector('.tour-card__media');
       var imgEl = article.querySelector('.tour-card__img');
@@ -231,9 +287,9 @@
   function measureCardStep() {
     if (count > 0 && cardEls[0]) {
       var w = cardEls[0].offsetWidth;
-      cardStep = w > 0 ? w * 0.96 : 260;
+      cardStep = w > 0 ? w * 0.94 : 300;
     } else {
-      cardStep = 260;
+      cardStep = 300;
     }
   }
 
@@ -291,6 +347,7 @@
       }
       cardEls[nearestIdx].classList.add('is-active');
       activeIndex = nearestIdx;
+      syncActiveDot(nearestIdx);
       if (hasInitialized && window.AudioFX && typeof window.AudioFX.playSlide === 'function') {
         window.AudioFX.playSlide();
       }
@@ -478,7 +535,7 @@
       return;
     }
 
-    var startBtn = e.target.closest('.btn-start-hunt');
+    var startBtn = e.target.closest('.btn-expedition, .btn-start-hunt');
     if (startBtn) {
       e.stopPropagation();
       if (onStartHuntCb) {
@@ -592,6 +649,7 @@
   function init(tours, onSlideProgress, onStartHunt) {
     viewportEl = document.getElementById('carousel-viewport');
     trackEl = document.getElementById('carousel-track');
+    dotsEl = document.getElementById('carousel-dots');
     if (!viewportEl || !trackEl) return;
 
     if (rafId) {
@@ -617,6 +675,7 @@
     hasDragged = false;
 
     buildCards();
+    buildDots();
     measureCardStep();
     if (count > 0) {
       applyTransforms();

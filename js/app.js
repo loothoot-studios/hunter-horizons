@@ -266,6 +266,16 @@
       });
     }
 
+    var equipBtn = document.getElementById('btn-equipment');
+    if (equipBtn) {
+      equipBtn.addEventListener('click', function () {
+        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+          window.AudioFX.playClick();
+        }
+        showToast('EQUIPAMIENTO • ARMERÍA PRÓXIMAMENTE');
+      });
+    }
+
     var hudButtons = document.querySelectorAll('[data-hud-action]');
     for (var j = 0; j < hudButtons.length; j++) {
       (function (btn) {
@@ -283,12 +293,22 @@
 
     var chestSlots = document.querySelectorAll('.chest-slot');
     for (var k = 0; k < chestSlots.length; k++) {
-      chestSlots[k].addEventListener('click', function () {
-        if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
-          window.AudioFX.playClick();
-        }
-        showToast('Ranura vacía — gana una caza para obtener cofres');
-      });
+      (function (slot) {
+        slot.addEventListener('click', function () {
+          var state = slot.getAttribute('data-chest-state');
+          if (state === 'active') {
+            if (window.AudioFX && typeof window.AudioFX.playClick === 'function') {
+              window.AudioFX.playClick();
+            }
+            showToast('COFRE COMÚN • DESBLOQUEÁNDOSE');
+          } else {
+            if (window.AudioFX && typeof window.AudioFX.playLocked === 'function') {
+              window.AudioFX.playLocked();
+            }
+            showToast('RANURA DE COFRE VACÍA');
+          }
+        });
+      })(chestSlots[k]);
     }
 
     var homeTab = document.querySelector('.nav-tab--home');
