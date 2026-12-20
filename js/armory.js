@@ -640,12 +640,12 @@
     if (inspectStatsEl) {
       var st = weapon.stats || {};
       inspectStatsEl.innerHTML =
+        '<div class="inspect-stat-box"><span>CALIBRE</span><strong>' + escapeHtml(weapon.caliber || '.308 CAL') + '</strong></div>' +
         '<div class="inspect-stat-box"><span>NIVEL</span><strong>' + level + '/' + (weapon.maxLevel || 10) + '</strong></div>' +
         '<div class="inspect-stat-box"><span>ZOOM</span><strong>' + escapeHtml(weapon.zoomLabel) + '</strong></div>' +
         '<div class="inspect-stat-box"><span>ESTABILIDAD</span><strong>' + Math.round((2 - weapon.sway) * 100) + '%</strong></div>' +
         '<div class="inspect-stat-box"><span>DAÑO</span><strong>' + (st.damage || 5) + '/8</strong></div>' +
-        '<div class="inspect-stat-box"><span>VEL. CAÑÓN</span><strong>' + (st.velocity || 4) + '/8</strong></div>' +
-        '<div class="inspect-stat-box"><span>CÁM. LENTA</span><strong>' + (st.slowMo || 3) + '/8</strong></div>';
+        '<div class="inspect-stat-box"><span>VEL. CAÑÓN</span><strong>' + (st.velocity || 4) + '/8</strong></div>';
     }
 
     inspectModalEl.classList.add('is-open');
@@ -668,17 +668,19 @@
     inspRenderer.setSize(w, h, false);
     inspRenderer.outputEncoding = THREE.sRGBEncoding;
     inspRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    inspRenderer.toneMappingExposure = 1.12;
     inspectCanvasHost.innerHTML = '';
     inspectCanvasHost.appendChild(inspRenderer.domElement);
 
     inspScene = new THREE.Scene();
     inspCamera = new THREE.PerspectiveCamera(36, w / h, 0.05, 30);
 
-    inspScene.add(new THREE.HemisphereLight(0xdcebff, 0x3b352c, 1.1));
-    var key = new THREE.DirectionalLight(0xfff1d6, 1.6);
+    // Warm workshop lighting matching Armory atmosphere
+    inspScene.add(new THREE.HemisphereLight(0xffeed6, 0x3a3228, 1.15));
+    var key = new THREE.DirectionalLight(0xffe9c2, 1.65);
     key.position.set(2.5, 3.0, 2.8);
     inspScene.add(key);
-    var rim = new THREE.DirectionalLight(0x6fb7ff, 0.7);
+    var rim = new THREE.DirectionalLight(0x88bfff, 0.72);
     rim.position.set(-2.8, 1.4, -2.5);
     inspScene.add(rim);
 
@@ -687,50 +689,83 @@
     var procRifle = buildProceduralInspectorRifle(weapon);
     inspPivot.add(procRifle);
 
-    inspYaw = 0.42;
-    inspTargetYaw = 0.42;
-    inspPitch = 0.12;
-    inspTargetPitch = 0.12;
-    inspDist = 1.95;
-    inspTargetDist = 1.95;
+    inspYaw = 0.28;
+    inspTargetYaw = 0.28;
+    inspPitch = 0.1;
+    inspTargetPitch = 0.1;
+    inspDist = 1.65;
+    inspTargetDist = 1.65;
     inspAutoSpin = true;
     inspLastMs = 0;
     inspectorActive = true;
 
     if (inspectStatusEl) inspectStatusEl.textContent = 'MODELO 3D INTERACTIVO';
 
-    // Try upgrading with uploaded GLB silently
+    // Load real Crestfield GLB rifle and normalize cleanly
     if (weapon.model && modelProbeCache[weapon.model] !== 'missing') {
       var loader = new THREE.GLTFLoader();
+      var draco = null;
       if (typeof THREE.DRACOLoader === 'function') {
-        var draco = new THREE.DRACOLoader();
+        draco = new THREE.DRACOLoader();
         draco.setDecoderPath(DRACO_DECODER_PATH);
         loader.setDRACOLoader(draco);
       }
       loader.load(
         weapon.model,
         function (gltf) {
+          if (draco && draco.dispose) draco.dispose();
           modelProbeCache[weapon.model] = 'available';
           if (token !== inspectorToken || !inspPivot || !gltf || !gltf.scene) return;
           var model = gltf.scene;
+          model.traverse(function (child) {
+            if (!child || !child.isMesh) return;
+            if (child.geometry && !child.geometry.attributes.normal) {
+              child.geometry.computeVertexNormals();
+            }
+            var mat = child.material;
+            if (mat) {
+              var mats = Array.isArray(mat) ? mat : [mat];
+              for (var mi = 0; mi < mats.length; mi++) {
+                var m = mats[mi];
+                if (m && typeof m.roughness === 'number' && !m.roughnessMap) {
+                  m.roughness = Math.max(m.roughness, 0.45);
+                }
+              }
+            }
+          });
+
+          // Orient longest horizontal axis along X (side-profile)
           var box = new THREE.Box3().setFromObject(model);
           var size = new THREE.Vector3();
           var center = new THREE.Vector3();
           box.getSize(size);
-          box.getCenter(center);
-          var maxSpan = Math.max(size.x, size.y, size.z);
-          if (maxSpan > 0.01 && isFinite(maxSpan)) {
-            model.scale.setScalar(1.65 / maxSpan);
+          if (size.z > size.x) {
+            model.rotation.y = Math.PI * 0.5;
+            model.updateMatrixWorld(true);
+            box.setFromObject(model);
+            box.getSize(size);
+          }
+
+          var horizLen = Math.max(size.x, size.y, size.z);
+          if (horizLen > 0.01 && isFinite(horizLen)) {
+            model.scale.setScalar(1.35 / horizLen);
             model.updateMatrixWorld(true);
             box.setFromObject(model);
             box.getCenter(center);
             model.position.sub(center);
           }
+
           inspPivot.remove(procRifle);
+          procRifle.traverse(function (n) {
+            if (n.geometry && n.geometry.dispose) n.geometry.dispose();
+            if (n.material && n.material.dispose) n.material.dispose();
+          });
           inspPivot.add(model);
+          if (inspectStatusEl) inspectStatusEl.textContent = 'GLB 3D • ' + (weapon.caliber || '');
         },
         undefined,
         function () {
+          if (draco && draco.dispose) draco.dispose();
           modelProbeCache[weapon.model] = 'missing';
         }
       );

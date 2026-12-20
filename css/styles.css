@@ -4123,5 +4123,15 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.xray-prey-name {
+  font-size: clamp(0.56rem, 1.65dvh, 0.7rem);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #8ad6ff;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+
 
 

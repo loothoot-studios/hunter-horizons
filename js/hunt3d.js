@@ -110,9 +110,18 @@
   // Remember previous match spot so every new match picks a different vantage point
   var lastSpotIndex = -1;
 
-  // Lazy vendor loader state
+  // Lazy vendor loader & GLB caches
   var vendorPromise = null;
-  var redDeerProbeState = 'unknown';
+  var preyProbeCache = {};
+  var weaponProbeCache = {};
+  var gaitUniforms = {
+    uGaitPhase: { value: 0.0 },
+    uGaitAmp: { value: 0.0 },
+    uMinY: { value: -1.0 },
+    uModelHeight: { value: 2.0 },
+    uMinZ: { value: -0.8 },
+    uModelLength: { value: 1.6 }
+  };
 
   // Active match state
   var isActive = false;
@@ -204,6 +213,9 @@
   var xrayModalEl = null;
   var xrayBigTotalEl = null;
   var xrayBadgeEl = null;
+  var xrayPreyNameEl = null;
+  var xrayDeerGrpEl = null;
+  var xrayWolfGrpEl = null;
   var xrayOrganEl = null;
   var xrayBulletLineEl = null;
   var xrayImpactDotEl = null;
@@ -883,57 +895,362 @@
     return { root: root, bodyGroup: bodyGroup, neckPivot: neckPivot, headGroup: headGroup, legPivots: legPivots, hitboxes: [hbHead, hbVitals, hbBody] };
   }
 
-  function tryUpgradeDeerWithGlb(deerObj, token) {
-    if (redDeerProbeState === 'missing') return;
+  function applyGaitShaderToMaterial(mat) {
+    if (!mat || mat.userData._gaitPatched) return;
+    mat.userData._gaitPatched = true;
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uGaitPhase = gaitUniforms.uGaitPhase;
+      shader.uniforms.uGaitAmp = gaitUniforms.uGaitAmp;
+      shader.uniforms.uMinY = gaitUniforms.uMinY;
+      shader.uniforms.uModelHeight = gaitUniforms.uModelHeight;
+      shader.uniforms.uMinZ = gaitUniforms.uMinZ;
+      shader.uniforms.uModelLength = gaitUniforms.uModelLength;
+
+      shader.vertexShader =
+        'uniform float uGaitPhase;\n' +
+        'uniform float uGaitAmp;\n' +
+        'uniform float uMinY;\n' +
+        'uniform float uModelHeight;\n' +
+        'uniform float uMinZ;\n' +
+        'uniform float uModelLength;\n' +
+        shader.vertexShader;
+
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        [
+          '#include <begin_vertex>',
+          'float gH = max(uModelHeight, 0.01);',
+          'float gL = max(uModelLength, 0.01);',
+          'float yNorm = clamp((position.y - uMinY) / gH, 0.0, 1.0);',
+          'float zNorm = clamp((position.z - uMinZ) / gL, 0.0, 1.0);',
+          'float legMask = 1.0 - smoothstep(0.0, 0.48, yNorm);',
+          'float sidePhase = position.x < 0.0 ? 0.0 : 3.1415926;',
+          'float fbPhase = zNorm < 0.5 ? 0.0 : 1.5707963;',
+          'float stride = sin(uGaitPhase + sidePhase + fbPhase);',
+          'transformed.z += stride * legMask * uGaitAmp * gL * 0.14;',
+          'transformed.y += max(0.0, cos(uGaitPhase + sidePhase + fbPhase)) * legMask * uGaitAmp * gH * 0.055;',
+          'float bodyBounce = abs(sin(uGaitPhase)) * uGaitAmp * gH * 0.032;',
+          'transformed.y += bodyBounce * (1.0 - legMask * 0.7);',
+          'float headNod = smoothstep(0.65, 1.0, zNorm) * smoothstep(0.42, 0.85, yNorm);',
+          'transformed.y += sin(uGaitPhase * 1.0 + 0.6) * headNod * uGaitAmp * gH * 0.035;'
+        ].join('\n')
+      );
+    };
+    mat.needsUpdate = true;
+  }
+
+  function autoFitPreyHitboxes(deerObj, modelBox, preyId) {
+    var size = new THREE.Vector3();
+    var center = new THREE.Vector3();
+    modelBox.getSize(size);
+    modelBox.getCenter(center);
+
+    var W = Math.max(0.35, size.x);
+    var H = Math.max(0.45, size.y);
+    var L = Math.max(0.65, size.z);
+    var minY = modelBox.min.y;
+    var minZ = modelBox.min.z;
+
+    if (!deerObj.glbHitGroup) {
+      deerObj.glbHitGroup = new THREE.Group();
+      deerObj.root.add(deerObj.glbHitGroup);
+    }
+    while (deerObj.glbHitGroup.children.length > 0) {
+      var old = deerObj.glbHitGroup.children[0];
+      deerObj.glbHitGroup.remove(old);
+      if (old.geometry && old.geometry.dispose) old.geometry.dispose();
+    }
+
+    var hitMat = deerObj.hitMat || new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, opacity: 0, depthWrite: false });
+    deerObj.hitMat = hitMat;
+
+    var isWolf = preyId === 'gray_wolf';
+    // Proportional hitbox bands from spec
+    var bodyY0 = (isWolf ? 0.32 : 0.35) * H;
+    var bodyY1 = (isWolf ? 0.78 : 0.72) * H;
+    var vitY0 = (isWolf ? 0.42 : 0.44) * H;
+    var vitY1 = (isWolf ? 0.68 : 0.64) * H;
+    var vitZ0 = (isWolf ? 0.06 : 0.08) * L;
+    var vitZ1 = (isWolf ? 0.28 : 0.28) * L;
+    var headY0 = (isWolf ? 0.56 : 0.58) * H;
+    var headY1 = (isWolf ? 0.92 : 0.80) * H;
+    var headZ0 = (isWolf ? 0.28 : 0.26) * L;
+    var headZ1 = (isWolf ? 0.50 : 0.48) * L;
+
+    var hbBody = new THREE.Mesh(
+      new THREE.BoxGeometry(W * 0.86, Math.max(0.22, bodyY1 - bodyY0), L * 0.68),
+      hitMat
+    );
+    hbBody.position.set(center.x, minY + (bodyY0 + bodyY1) * 0.5, center.z);
+    hbBody.userData.hitZone = 'body';
+    deerObj.glbHitGroup.add(hbBody);
+
+    var vitH = Math.max(0.18, vitY1 - vitY0);
+    var vitL = Math.max(0.18, vitZ1 - vitZ0);
+    var hbVitals = new THREE.Mesh(
+      new THREE.BoxGeometry(W * 0.92, vitH, vitL),
+      hitMat
+    );
+    hbVitals.position.set(center.x, minY + (vitY0 + vitY1) * 0.5, center.z + (vitZ0 + vitZ1) * 0.5);
+    hbVitals.userData.hitZone = 'vitals';
+    deerObj.glbHitGroup.add(hbVitals);
+
+    var headH = Math.max(0.18, headY1 - headY0);
+    var headL = Math.max(0.18, headZ1 - headZ0);
+    var hbHead = new THREE.Mesh(
+      new THREE.BoxGeometry(W * 0.62, headH, headL),
+      hitMat
+    );
+    hbHead.position.set(center.x, minY + (headY0 + headY1) * 0.5, center.z + (headZ0 + headZ1) * 0.5);
+    hbHead.userData.hitZone = 'head';
+    deerObj.glbHitGroup.add(hbHead);
+
+    hitboxMeshes = [hbHead, hbVitals, hbBody];
+    // Preserve normalized local shader bounds for Mode B
+    if (deerObj.rawLocalBounds) {
+      gaitUniforms.uMinY.value = deerObj.rawLocalBounds.minY;
+      gaitUniforms.uModelHeight.value = Math.max(0.1, deerObj.rawLocalBounds.sizeY);
+      gaitUniforms.uMinZ.value = deerObj.rawLocalBounds.minZ;
+      gaitUniforms.uModelLength.value = Math.max(0.1, deerObj.rawLocalBounds.sizeZ);
+    } else {
+      gaitUniforms.uMinY.value = minY;
+      gaitUniforms.uModelHeight.value = H;
+      gaitUniforms.uMinZ.value = minZ;
+      gaitUniforms.uModelLength.value = L;
+    }
+  }
+
+  function setupMixerClips(mixer, animations) {
+    var actions = { idle: null, trot: null, gallop: null, death: null };
+    if (!animations || !animations.length) return actions;
+
+    for (var i = 0; i < animations.length; i++) {
+      var clip = animations[i];
+      var n = String(clip.name || '').toLowerCase();
+      var action = mixer.clipAction(clip);
+      if (!actions.gallop && (n.indexOf('run') !== -1 || n.indexOf('gallop') !== -1 || n.indexOf('flee') !== -1)) {
+        actions.gallop = action;
+      } else if (!actions.trot && (n.indexOf('walk') !== -1 || n.indexOf('trot') !== -1)) {
+        actions.trot = action;
+      } else if (!actions.idle && n.indexOf('idle') !== -1) {
+        actions.idle = action;
+      } else if (!actions.death && (n.indexOf('death') !== -1 || n.indexOf('die') !== -1)) {
+        actions.death = action;
+      }
+    }
+    var fallback = mixer.clipAction(animations[0]);
+    if (!actions.trot) actions.trot = fallback;
+    if (!actions.gallop) actions.gallop = actions.trot;
+    if (!actions.idle) actions.idle = actions.trot;
+    if (actions.death) {
+      actions.death.setLoop(THREE.LoopOnce);
+      actions.death.clampWhenFinished = true;
+    }
+    return actions;
+  }
+
+  function tryUpgradePreyWithGlb(deerObj, token) {
+    var modelUrl = (currentReserva && currentReserva.preyModel) ? currentReserva.preyModel : DEER_GLB_URL;
+    if (preyProbeCache[modelUrl] === 'missing') return;
+
     var loader = new THREE.GLTFLoader();
+    var draco = null;
     if (typeof THREE.DRACOLoader === 'function') {
-      var draco = new THREE.DRACOLoader();
+      draco = new THREE.DRACOLoader();
       draco.setDecoderPath(DRACO_DECODER_PATH);
       loader.setDRACOLoader(draco);
     }
+
     loader.load(
-      DEER_GLB_URL,
+      modelUrl,
       function (gltf) {
-        redDeerProbeState = 'available';
+        if (draco && draco.dispose) draco.dispose();
+        preyProbeCache[modelUrl] = 'available';
         if (token !== sessionToken || !deerObj || !deerObj.root || !gltf || !gltf.scene) return;
+
         var model = gltf.scene;
-        var box = new THREE.Box3().setFromObject(model);
-        var size = new THREE.Vector3();
-        box.getSize(size);
-        if (size.y > 0.05 && isFinite(size.y)) {
-          model.scale.setScalar((deerObj.isTrophy ? 2.1 : 1.85) / size.y);
+        var hasRigAnims = !!(gltf.animations && gltf.animations.length > 0);
+        var rawBox = new THREE.Box3().setFromObject(model);
+        var rawSize = new THREE.Vector3();
+        rawBox.getSize(rawSize);
+        deerObj.rawLocalBounds = {
+          minY: rawBox.min.y,
+          sizeY: rawSize.y,
+          minZ: rawBox.min.z,
+          sizeZ: rawSize.z
+        };
+
+        var targetH = (currentReserva && typeof currentReserva.targetHeight === 'number')
+          ? currentReserva.targetHeight
+          : 1.85;
+        if (rawSize.y > 0.05 && isFinite(rawSize.y)) {
+          model.scale.setScalar(targetH / rawSize.y);
           model.updateMatrixWorld(true);
-          box.setFromObject(model);
-          model.position.y -= box.min.y;
         }
-        deerObj.bodyGroup.traverse(function (c) {
-          if (c.isMesh && !c.userData.hitZone) c.visible = false;
+
+        // Re-seat hooves/paws strictly at Y = 0 and center X/Z
+        var scaledBox = new THREE.Box3().setFromObject(model);
+        var scaledCenter = new THREE.Vector3();
+        scaledBox.getCenter(scaledCenter);
+        model.position.x -= scaledCenter.x;
+        model.position.z -= scaledCenter.z;
+        model.position.y -= scaledBox.min.y;
+        model.updateMatrixWorld(true);
+
+        model.traverse(function (child) {
+          if (!child || !child.isMesh) return;
+          child.castShadow = false;
+          child.receiveShadow = false;
+          if (child.geometry && !child.geometry.attributes.normal) {
+            child.geometry.computeVertexNormals();
+          }
+          var mat = child.material;
+          if (mat) {
+            var mats = Array.isArray(mat) ? mat : [mat];
+            for (var mi = 0; mi < mats.length; mi++) {
+              var m = mats[mi];
+              if (!m) continue;
+              if (typeof m.roughness === 'number' && !m.roughnessMap) {
+                m.roughness = Math.max(m.roughness, 0.45);
+              }
+              if (!hasRigAnims && m.isMeshStandardMaterial) {
+                applyGaitShaderToMaterial(m);
+              }
+            }
+          }
         });
+
+        // Hide procedural fallback body/legs once real GLB is attached
+        deerObj.bodyGroup.visible = false;
+        deerObj.glbModel = model;
+        deerObj.useShaderGait = !hasRigAnims;
+
+        if (hasRigAnims) {
+          deerObj.mixer = new THREE.AnimationMixer(model);
+          deerObj.actions = setupMixerClips(deerObj.mixer, gltf.animations);
+          deerObj.activeAction = deerObj.state === 'flee' ? deerObj.actions.gallop : deerObj.actions.trot;
+          if (deerObj.activeAction) deerObj.activeAction.play();
+        } else {
+          gaitUniforms.uGaitAmp.value = deerObj.state === 'flee' ? 1.25 : 0.65;
+        }
+
         deerObj.root.add(model);
+        var finalBox = new THREE.Box3().setFromObject(model);
+        autoFitPreyHitboxes(deerObj, finalBox, currentReserva ? currentReserva.preyId : 'red_deer');
       },
       undefined,
       function () {
-        redDeerProbeState = 'missing';
+        if (draco && draco.dispose) draco.dispose();
+        preyProbeCache[modelUrl] = 'missing';
+      }
+    );
+  }
+
+  function tryLoadWeaponGlb(weapon, token) {
+    if (!weapon || !weapon.model || !rifleGroup) return;
+    if (weaponProbeCache[weapon.model] === 'missing') return;
+
+    var loader = new THREE.GLTFLoader();
+    var draco = null;
+    if (typeof THREE.DRACOLoader === 'function') {
+      draco = new THREE.DRACOLoader();
+      draco.setDecoderPath(DRACO_DECODER_PATH);
+      loader.setDRACOLoader(draco);
+    }
+
+    loader.load(
+      weapon.model,
+      function (gltf) {
+        if (draco && draco.dispose) draco.dispose();
+        weaponProbeCache[weapon.model] = 'available';
+        if (token !== sessionToken || !rifleGroup || !gltf || !gltf.scene) return;
+
+        var model = gltf.scene;
+        model.traverse(function (child) {
+          if (!child || !child.isMesh) return;
+          if (child.geometry && !child.geometry.attributes.normal) {
+            child.geometry.computeVertexNormals();
+          }
+          var mat = child.material;
+          if (mat) {
+            var mats = Array.isArray(mat) ? mat : [mat];
+            for (var mi = 0; mi < mats.length; mi++) {
+              var m = mats[mi];
+              if (m && typeof m.roughness === 'number' && !m.roughnessMap) {
+                m.roughness = Math.max(m.roughness, 0.45);
+              }
+            }
+          }
+        });
+
+        // Orient longest horizontal axis forward along -Z away from camera
+        var box = new THREE.Box3().setFromObject(model);
+        var size = new THREE.Vector3();
+        var center = new THREE.Vector3();
+        box.getSize(size);
+        if (size.x >= size.z) {
+          model.rotation.y = Math.PI * 0.5;
+          model.updateMatrixWorld(true);
+          box.setFromObject(model);
+          box.getSize(size);
+        }
+
+        var len = Math.max(size.x, size.y, size.z);
+        if (len > 0.01 && isFinite(len)) {
+          model.scale.setScalar(0.90 / len);
+          model.updateMatrixWorld(true);
+          box.setFromObject(model);
+          box.getCenter(center);
+          model.position.sub(center);
+        }
+        model.position.z -= 0.05;
+
+        // Hide procedural fallback rifle meshes (keep muzzleFlashMesh visible for shooting)
+        rifleGroup.traverse(function (c) {
+          if (c.isMesh && c !== muzzleFlashMesh) c.visible = false;
+        });
+        boltHandleMesh = null;
+        rifleGroup.add(model);
+      },
+      undefined,
+      function () {
+        if (draco && draco.dispose) draco.dispose();
+        weaponProbeCache[weapon.model] = 'missing';
       }
     );
   }
 
   function removeCurrentDeer() {
-    if (deer && deer.root && worldRoot) {
-      worldRoot.remove(deer.root);
-      deer.root.traverse(function (node) {
-        if (node.geometry && node.geometry.dispose) node.geometry.dispose();
-        if (node.material && node.material.dispose) node.material.dispose();
-      });
+    if (deer) {
+      if (deer.mixer) {
+        deer.mixer.stopAllAction();
+        deer.mixer = null;
+      }
+      if (deer.root && worldRoot) {
+        worldRoot.remove(deer.root);
+        deer.root.traverse(function (node) {
+          if (node.geometry && node.geometry.dispose) node.geometry.dispose();
+          if (node.material) {
+            if (Array.isArray(node.material)) {
+              for (var i = 0; i < node.material.length; i++) disposeMaterial(node.material[i]);
+            } else disposeMaterial(node.material);
+          }
+        });
+      }
     }
+    gaitUniforms.uGaitAmp.value = 0.0;
     deer = null;
     hitboxMeshes = [];
   }
 
   function spawnRoundDeer(token) {
     removeCurrentDeer();
-    var isTrophy = roundIndex === TOTAL_ROUNDS;
+    var isWolf = currentReserva && currentReserva.preyId === 'gray_wolf';
+    var isTrophy = roundIndex === TOTAL_ROUNDS && !isWolf;
     var rig = buildProceduralRedDeer(isTrophy);
+    if (isWolf) {
+      rig.root.scale.setScalar(0.62);
+    }
     var ex = currentSpot.entry[0];
     var ez = currentSpot.entry[1];
     var mx = currentSpot.mid[0];
@@ -947,11 +1264,20 @@
 
     deer = {
       isTrophy: isTrophy,
+      isWolf: isWolf,
       root: rig.root,
       bodyGroup: rig.bodyGroup,
       neckPivot: rig.neckPivot,
       headGroup: rig.headGroup,
       legPivots: rig.legPivots,
+      glbModel: null,
+      glbHitGroup: null,
+      hitMat: null,
+      rawLocalBounds: null,
+      mixer: null,
+      actions: null,
+      activeAction: null,
+      useShaderGait: false,
       state: 'entering', // entering | flee | down | escaped
       hp: 100,
       alive: true,
@@ -973,11 +1299,11 @@
     minYaw = yaw - currentSpot.yawRange;
     maxYaw = yaw + currentSpot.yawRange;
     var dH = Math.sqrt((mx - baseCamX) * (mx - baseCamX) + (mz - baseCamZ) * (mz - baseCamZ));
-    pitch = clamp(Math.atan2((my + 1.2) - baseCamY, Math.max(1, dH)), currentSpot.pitchMin, currentSpot.pitchMax);
+    pitch = clamp(Math.atan2((my + (isWolf ? 0.65 : 1.2)) - baseCamY, Math.max(1, dH)), currentSpot.pitchMin, currentSpot.pitchMax);
     minPitch = currentSpot.pitchMin;
     maxPitch = currentSpot.pitchMax;
 
-    tryUpgradeDeerWithGlb(deer, token);
+    tryUpgradePreyWithGlb(deer, token);
   }
 
   function buildProceduralRifle() {
@@ -1048,6 +1374,9 @@
     xrayModalEl = document.getElementById('hunt-xray-modal');
     xrayBigTotalEl = document.getElementById('xray-big-total');
     xrayBadgeEl = document.getElementById('xray-badge');
+    xrayPreyNameEl = document.getElementById('xray-prey-name');
+    xrayDeerGrpEl = document.getElementById('xray-svg-deer');
+    xrayWolfGrpEl = document.getElementById('xray-svg-wolf');
     xrayOrganEl = document.getElementById('xray-organ');
     xrayBulletLineEl = document.getElementById('xray-bullet-line');
     xrayImpactDotEl = document.getElementById('xray-impact-dot');
@@ -1187,9 +1516,20 @@
       if (xrayBigTotalEl) xrayBigTotalEl.textContent = '+' + lastShotTotal;
       if (xrayBadgeEl) xrayBadgeEl.textContent = lastShotOneShot ? 'ONE SHOT KILL!' : (lastShotZone === 'head' ? 'TIRO A LA CABEZA' : 'PRESA ABATIDA');
 
-      // Reposition vital organ & bullet trajectory line on SVG deer profile
-      var ox = lastShotZone === 'head' ? 206 : (lastShotZone === 'vitals' ? 152 : 116);
-      var oy = lastShotZone === 'head' ? 38 : (lastShotZone === 'vitals' ? 76 : 74);
+      var isWolf = currentReserva && currentReserva.preyId === 'gray_wolf';
+      if (xrayPreyNameEl) {
+        xrayPreyNameEl.textContent = (currentReserva && currentReserva.preyName) ? currentReserva.preyName : (isWolf ? 'LOBO GRIS' : 'CIERVO ROJO');
+      }
+      if (xrayDeerGrpEl) xrayDeerGrpEl.style.display = isWolf ? 'none' : '';
+      if (xrayWolfGrpEl) xrayWolfGrpEl.style.display = isWolf ? '' : 'none';
+
+      // Reposition vital organ & bullet trajectory line on active silhouette
+      var ox = isWolf
+        ? (lastShotZone === 'head' ? 202 : (lastShotZone === 'vitals' ? 156 : 114))
+        : (lastShotZone === 'head' ? 206 : (lastShotZone === 'vitals' ? 152 : 116));
+      var oy = isWolf
+        ? (lastShotZone === 'head' ? 54 : (lastShotZone === 'vitals' ? 78 : 80))
+        : (lastShotZone === 'head' ? 38 : (lastShotZone === 'vitals' ? 76 : 74));
       if (xrayOrganEl) {
         xrayOrganEl.setAttribute('cx', String(ox));
         xrayOrganEl.setAttribute('cy', String(oy));
@@ -1384,9 +1724,16 @@
         deer.state = 'down';
         deer.collapseProgress = 0;
         preyBagged += 1;
+        gaitUniforms.uGaitAmp.value = 0.0;
+        if (deer.mixer && deer.actions && deer.actions.death) {
+          if (deer.activeAction && deer.activeAction !== deer.actions.death) deer.activeAction.stop();
+          deer.activeAction = deer.actions.death;
+          deer.activeAction.reset().play();
+        }
 
         var wasOneShot = !deerWoundedThisRound;
-        var killBase = hitZone === 'head' ? 360 : (hitZone === 'vitals' ? 320 : 220);
+        var baseKill = (currentReserva && typeof currentReserva.baseKillScore === 'number') ? currentReserva.baseKillScore : 220;
+        var killBase = hitZone === 'head' ? (baseKill + 140) : (hitZone === 'vitals' ? (baseKill + 100) : baseKill);
         var precScore = clamp(Math.round(80 + (Math.random() * 18) + (hitZone === 'head' ? 2 : 0)), 72, 100);
         var precPts = Math.round(precScore * 1.12);
 
@@ -1436,11 +1783,20 @@
     if (!deer) return;
 
     if (!deer.alive) {
+      if (deer.mixer) {
+        deer.mixer.update(dt);
+      }
+      gaitUniforms.uGaitAmp.value = 0.0;
       if (deer.collapseProgress < 1.0) {
-        deer.collapseProgress = Math.min(1.0, deer.collapseProgress + dt * 2.2);
-        deer.bodyGroup.rotation.z = deer.collapseProgress * 1.48;
-        deer.bodyGroup.position.y = 1.06 - deer.collapseProgress * 0.72;
-        deer.neckPivot.rotation.x = 0.35 + deer.collapseProgress * 0.52;
+        deer.collapseProgress = Math.min(1.0, deer.collapseProgress + dt / 0.55);
+        if (deer.glbModel) {
+          deer.glbModel.rotation.z = deer.collapseProgress * 1.5;
+          deer.glbModel.position.y = deer.collapseProgress * 0.22;
+        } else {
+          deer.bodyGroup.rotation.z = deer.collapseProgress * 1.48;
+          deer.bodyGroup.position.y = 1.06 - deer.collapseProgress * 0.72;
+          deer.neckPivot.rotation.x = 0.35 + deer.collapseProgress * 0.52;
+        }
       }
       return;
     }
@@ -1455,17 +1811,33 @@
       }
     }
 
-    var speed = deer.state === 'flee' ? 8.6 : 2.35;
+    var trotSpd = (currentReserva && typeof currentReserva.trotSpeed === 'number') ? currentReserva.trotSpeed : 4.2;
+    var gallopSpd = (currentReserva && typeof currentReserva.gallopSpeed === 'number') ? currentReserva.gallopSpeed : 9.8;
+    var speed = deer.state === 'flee' ? gallopSpd : trotSpd;
+
+    if (deer.mixer && deer.actions) {
+      var wantAction = deer.state === 'flee' ? deer.actions.gallop : deer.actions.trot;
+      if (wantAction && deer.activeAction !== wantAction) {
+        if (deer.activeAction) deer.activeAction.fadeOut(0.18);
+        wantAction.reset().fadeIn(0.18).play();
+        deer.activeAction = wantAction;
+      }
+      deer.mixer.update(dt);
+    } else if (deer.useShaderGait) {
+      gaitUniforms.uGaitPhase.value += dt * (deer.state === 'flee' ? 13.5 : 6.2);
+      gaitUniforms.uGaitAmp.value = deer.state === 'flee' ? 1.25 : 0.65;
+    }
+
     dx = deer.targetX - deer.root.position.x;
     dz = deer.targetZ - deer.root.position.z;
     distSq = dx * dx + dz * dz;
 
     if (distSq < 2.4) {
       if (deer.state === 'entering') {
-        // Walk steadily across the clearing toward escape side
         deer.targetX = currentSpot.escape[0];
         deer.targetZ = currentSpot.escape[1];
       } else if (deer.state === 'flee') {
+        gaitUniforms.uGaitAmp.value = 0.0;
         if (phase === 'active') {
           triggerEscaped();
         }
@@ -1487,12 +1859,14 @@
       deer.yaw += yawDiff * clamp(dt * 5.2, 0, 1);
       deer.root.rotation.y = deer.yaw;
 
-      legSwing = Math.sin(deer.phase * (deer.state === 'flee' ? 12.0 : 5.2)) * (deer.state === 'flee' ? 0.68 : 0.34);
-      deer.legPivots[0].rotation.x = legSwing;
-      deer.legPivots[1].rotation.x = -legSwing;
-      deer.legPivots[2].rotation.x = -legSwing;
-      deer.legPivots[3].rotation.x = legSwing;
-      deer.neckPivot.rotation.x = deer.state === 'flee' ? 0.24 : (0.14 + Math.sin(deer.phase * 2.1) * 0.08);
+      if (!deer.glbModel) {
+        legSwing = Math.sin(deer.phase * (deer.state === 'flee' ? 12.0 : 5.2)) * (deer.state === 'flee' ? 0.68 : 0.34);
+        deer.legPivots[0].rotation.x = legSwing;
+        deer.legPivots[1].rotation.x = -legSwing;
+        deer.legPivots[2].rotation.x = -legSwing;
+        deer.legPivots[3].rotation.x = legSwing;
+        deer.neckPivot.rotation.x = deer.state === 'flee' ? 0.24 : (0.14 + Math.sin(deer.phase * 2.1) * 0.08);
+      }
     }
   }
 
@@ -1962,6 +2336,7 @@
 
     rifleGroup = buildProceduralRifle();
     camera.add(rifleGroup);
+    tryLoadWeaponGlb(currentWeapon, token);
     buildBulletTrace();
     spawnRoundDeer(token);
 

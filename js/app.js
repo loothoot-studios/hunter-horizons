@@ -145,8 +145,9 @@
     if (titleEl) titleEl.textContent = didWin ? '¡VICTORIA DE CAZA!' : 'DERROTA EN LA RESERVA';
     if (subtitleEl && summary) {
       var resLabel = (summary.reserva && summary.reserva.title) ? summary.reserva.title : 'RESERVA 1';
+      var preyLabel = (summary.reserva && summary.reserva.preyName) ? summary.reserva.preyName : '';
       var spLabel = summary.spotName || (summary.reserva ? String(summary.reserva.biomeLabel || '').toUpperCase() : '');
-      subtitleEl.textContent = resLabel + (spLabel ? (' • ' + spLabel) : '');
+      subtitleEl.textContent = resLabel + (preyLabel ? (' • ' + preyLabel) : '') + (spLabel ? (' • ' + spLabel) : '');
     }
     var pvpScoreEl = document.getElementById('hr-pvp-score');
     if (pvpScoreEl && summary) {

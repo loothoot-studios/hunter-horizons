@@ -5,6 +5,7 @@ window.WEAPONS_DATA = [
     id: 'm40_hunter',
     tier: 'base',
     name: 'M40 HUNTER',
+    caliber: '.308 CAL',
     defaultUnlocked: true,
     unlockReservaId: 1,
     unlockCostCoins: 0,
@@ -22,12 +23,13 @@ window.WEAPONS_DATA = [
     stats: { damage: 5, velocity: 4, bonus: 3, zoom: 5, slowMo: 3, zoomTime: 5 },
     sprite: './assets/ui/ui_rifle_m40.webp',
     customSprite: './assets/ui/weapons/m40_hunter.webp',
-    model: './assets/models/remington_700.glb'
+    model: './assets/models/Crestfield_M86.glb'
   },
   {
     id: 'marlin_336',
     tier: 'base',
-    name: 'MARLIN 336',
+    name: 'CRESTFIELD L-49',
+    caliber: '.30-30 PALANCA',
     defaultUnlocked: false,
     unlockReservaId: 1,
     unlockCostCoins: 600,
@@ -45,12 +47,13 @@ window.WEAPONS_DATA = [
     stats: { damage: 5, velocity: 5, bonus: 4, zoom: 4, slowMo: 4, zoomTime: 6 },
     sprite: './assets/ui/ui_rifle_m40.webp',
     customSprite: './assets/ui/weapons/marlin_336.webp',
-    model: './assets/models/marlin_336.glb'
+    model: './assets/models/Crestfield_L-49.glb'
   },
   {
     id: 'remington_700',
     tier: 'avanzado',
-    name: 'REMINGTON 700',
+    name: 'CRESTFIELD M86',
+    caliber: '.308 CERROJO',
     defaultUnlocked: false,
     unlockReservaId: 2,
     unlockCostCoins: 1200,
@@ -68,12 +71,13 @@ window.WEAPONS_DATA = [
     stats: { damage: 6, velocity: 6, bonus: 5, zoom: 6, slowMo: 5, zoomTime: 6 },
     sprite: './assets/ui/ui_rifle_m40.webp',
     customSprite: './assets/ui/weapons/remington_700.webp',
-    model: './assets/models/remington_700.glb'
+    model: './assets/models/Crestfield_M86.glb'
   },
   {
     id: 'browning_xbolt',
     tier: 'legendario',
-    name: 'X-BOLT LONG RANGE',
+    name: 'CRESTFIELD LR-300',
+    caliber: '.300 MAG',
     defaultUnlocked: false,
     unlockReservaId: 3,
     unlockCostCoins: 2800,
@@ -91,7 +95,7 @@ window.WEAPONS_DATA = [
     stats: { damage: 8, velocity: 7, bonus: 7, zoom: 8, slowMo: 6, zoomTime: 7 },
     sprite: './assets/ui/ui_rifle_m40.webp',
     customSprite: './assets/ui/weapons/browning_xbolt.webp',
-    model: './assets/models/browning_xbolt.glb'
+    model: './assets/models/Crestfield_LR-300.glb'
   }
 ];
 
@@ -460,6 +464,43 @@ window.TOURS_DATA = [
     unlockRemaining: 3950
   }
 ];
+
+(function attachReservaPrey(tours) {
+  var DEER_PRESET = {
+    preyId: 'red_deer',
+    preyName: 'CIERVO ROJO',
+    preyModel: './assets/models/red_deer.glb',
+    targetHeight: 1.85,
+    trotSpeed: 4.2,
+    gallopSpeed: 9.8,
+    baseKillScore: 220
+  };
+  var WOLF_PRESET = {
+    preyId: 'gray_wolf',
+    preyName: 'LOBO GRIS',
+    preyModel: './assets/models/gray_wolf.glb',
+    targetHeight: 0.85,
+    trotSpeed: 5.4,
+    gallopSpeed: 12.2,
+    baseKillScore: 280
+  };
+
+  for (var i = 0; i < tours.length; i++) {
+    var t = tours[i];
+    var isWolf = (t.id === 2) || (t.id > 2 && t.id % 2 === 0);
+    var p = isWolf ? WOLF_PRESET : DEER_PRESET;
+    var tierBonus = Math.max(0, t.id - (isWolf ? 2 : 1)) * 20;
+    t.preyId = p.preyId;
+    t.preyName = p.preyName;
+    t.preyModel = p.preyModel;
+    t.targetHeight = p.targetHeight;
+    t.trotSpeed = p.trotSpeed;
+    t.gallopSpeed = p.gallopSpeed;
+    t.baseKillScore = p.baseKillScore + tierBonus;
+  }
+})(window.TOURS_DATA);
+
+window.RESERVAS_DATA = window.TOURS_DATA;
 
 (function (global) {
   'use strict';

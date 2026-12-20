@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=13">
+  <link rel="stylesheet" href="./css/styles.css?v=14">
 </head>
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -605,17 +605,23 @@
         <div class="xray-left">
           <div class="xray-score-head">
             <strong id="xray-big-total" class="xray-big-total">+421</strong>
+            <span id="xray-prey-name" class="xray-prey-name">CIERVO ROJO</span>
             <span id="xray-badge" class="xray-badge">ONE SHOT KILL!</span>
           </div>
           <svg id="xray-svg" class="xray-svg" viewBox="0 0 260 145" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Grid lines -->
             <path d="M10 35H250M10 72H250M10 109H250M65 10V135M130 10V135M195 10V135" stroke="rgba(100,190,235,0.12)" stroke-width="1"/>
-            <!-- Side-profile deer silhouette (X-ray translucent blue) -->
-            <path d="M46 100L56 76L88 64L154 60L184 44L198 28L212 30L226 38L222 48L204 49L192 68L188 102L178 130H168L170 98L148 92L98 92L88 130H78L76 96L54 130H44L52 96Z" fill="rgba(56,152,212,0.22)" stroke="#5cc4ff" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Antlers -->
-            <path d="M202 28L194 12M194 12L184 8M194 12L204 6M206 28L218 10M218 10L230 12" stroke="#85d6ff" stroke-width="1.8" stroke-linecap="round"/>
-            <!-- Ribs hint -->
-            <path d="M148 64C152 72 152 82 146 88M136 65C140 73 140 82 135 88M124 66C128 73 128 82 124 88" stroke="rgba(155,222,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Side-profile Red Deer silhouette -->
+            <g id="xray-svg-deer">
+              <path d="M46 100L56 76L88 64L154 60L184 44L198 28L212 30L226 38L222 48L204 49L192 68L188 102L178 130H168L170 98L148 92L98 92L88 130H78L76 96L54 130H44L52 96Z" fill="rgba(56,152,212,0.22)" stroke="#5cc4ff" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M202 28L194 12M194 12L184 8M194 12L204 6M206 28L218 10M218 10L230 12" stroke="#85d6ff" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M148 64C152 72 152 82 146 88M136 65C140 73 140 82 135 88M124 66C128 73 128 82 124 88" stroke="rgba(155,222,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+            <!-- Side-profile Gray Wolf silhouette -->
+            <g id="xray-svg-wolf" style="display:none">
+              <path d="M32 94L52 82L76 74L138 68L172 64L192 48L206 38L212 52L232 60L228 70L202 72L188 90L184 128H174L172 98L148 94L98 94L88 128H78L76 96L58 128H48L56 96L28 106Z" fill="rgba(56,152,212,0.22)" stroke="#5cc4ff" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M150 70C153 77 153 86 147 91M138 71C141 78 141 86 135 91M126 72C129 79 129 86 123 91" stroke="rgba(155,222,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
             <!-- Glowing vital organ (repositioned dynamically to heart/lungs/head) -->
             <circle id="xray-organ" cx="152" cy="76" r="14" fill="rgba(255,105,36,0.48)" stroke="#ffba42" stroke-width="2"/>
             <!-- Red bullet trajectory line -->
@@ -805,12 +811,12 @@
     </div>
   </div>
 
-  <script src="./js/data.js?v=13"></script>
-  <script src="./js/audio.js?v=13"></script>
-  <script src="./js/scene3d.js?v=13"></script>
-  <script src="./js/carousel.js?v=13"></script>
-  <script src="./js/armory.js?v=13"></script>
-  <script src="./js/hunt3d.js?v=13"></script>
-  <script src="./js/app.js?v=13"></script>
+  <script src="./js/data.js?v=14"></script>
+  <script src="./js/audio.js?v=14"></script>
+  <script src="./js/scene3d.js?v=14"></script>
+  <script src="./js/carousel.js?v=14"></script>
+  <script src="./js/armory.js?v=14"></script>
+  <script src="./js/hunt3d.js?v=14"></script>
+  <script src="./js/app.js?v=14"></script>
 </body>
 </html>
