@@ -4187,3 +4187,714 @@ button:focus-visible {
   transform: scale(0.95);
 }
 
+/* ==========================================================================
+   14. Reversible 9:16 Portrait Testing Mode (Order #16)
+   Scoped strictly under html.mode-portrait / body.mode-portrait so all
+   landscape rules above remain 100% intact and untouched.
+   ========================================================================== */
+
+body.mode-portrait #rotate-overlay,
+body.mode-portrait .rotate-overlay,
+html.mode-portrait #rotate-overlay {
+  display: none !important;
+}
+
+/* --- 14A. Portrait Lobby --- */
+body.mode-portrait .app-shell {
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.mode-portrait .top-hud {
+  height: calc(48px + env(safe-area-inset-top, 0px));
+  min-height: 0;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 8px 4px;
+  gap: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+body.mode-portrait .hud-player {
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+body.mode-portrait .profile-avatar-frame {
+  width: 28px;
+  height: 28px;
+}
+
+body.mode-portrait .profile-avatar-frame svg {
+  width: 28px;
+  height: 28px;
+}
+
+body.mode-portrait .profile-name {
+  font-size: 0.72rem;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.mode-portrait .hud-rank-badge {
+  transform: scale(0.86);
+  transform-origin: left center;
+}
+
+body.mode-portrait .hud-right {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+body.mode-portrait .hud-currencies {
+  gap: 4px;
+}
+
+body.mode-portrait .currency-pill {
+  height: 24px;
+  padding: 0 3px 0 2px;
+  gap: 3px;
+}
+
+body.mode-portrait .hud-plus-btn {
+  width: 18px;
+  height: 18px;
+  font-size: 0.78rem;
+}
+
+body.mode-portrait .currency-value {
+  font-size: 0.72rem;
+}
+
+body.mode-portrait .currency-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+body.mode-portrait .hud-actions {
+  gap: 4px;
+}
+
+body.mode-portrait .hud-icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+body.mode-portrait .hud-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+body.mode-portrait .lobby-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+body.mode-portrait .sidebar-left {
+  width: 100%;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #16202a 0%, #0a1016 100%);
+  border-top: 1.5px solid rgba(212, 166, 64, 0.58);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.65);
+  z-index: 30;
+}
+
+body.mode-portrait .sidebar-nav {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+body.mode-portrait .nav-tab {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  min-height: 50px;
+}
+
+body.mode-portrait .nav-tab__icon {
+  width: 18px;
+  height: 18px;
+}
+
+body.mode-portrait .nav-tab__label {
+  font-size: 0.56rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+body.mode-portrait .nav-tab__lock {
+  top: 4px;
+  right: 4px;
+  transform: scale(0.88);
+}
+
+body.mode-portrait .nav-tab__badge {
+  top: 3px;
+  left: 4px;
+  transform: scale(0.88);
+}
+
+body.mode-portrait .lobby-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 6px 6px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+body.mode-portrait .league-banner-wrap {
+  padding: 0 2px;
+}
+
+body.mode-portrait .league-banner {
+  width: 96vw;
+  max-width: 430px;
+  height: auto;
+  aspect-ratio: 1100 / 197;
+  max-height: 78px;
+}
+
+body.mode-portrait .lb-title {
+  font-size: clamp(0.56rem, 2.7vw, 0.78rem);
+}
+
+body.mode-portrait .lb-subtitle {
+  font-size: clamp(0.32rem, 1.35vw, 0.44rem);
+}
+
+body.mode-portrait .lb-label {
+  font-size: clamp(0.32rem, 1.35vw, 0.44rem);
+}
+
+body.mode-portrait .lb-rank-val {
+  font-size: clamp(0.46rem, 2.1vw, 0.66rem);
+}
+
+body.mode-portrait .lb-pts-val {
+  font-size: clamp(0.38rem, 1.7vw, 0.52rem);
+}
+
+body.mode-portrait .lb-timer-label,
+body.mode-portrait .lb-timer-val {
+  font-size: clamp(0.32rem, 1.35vw, 0.44rem);
+}
+
+body.mode-portrait .lb-rw-nums,
+body.mode-portrait .lb-rw-label {
+  font-size: clamp(0.32rem, 1.3vw, 0.42rem);
+}
+
+body.mode-portrait .lb-cta-hotspot {
+  font-size: clamp(0.32rem, 1.45vw, 0.46rem);
+}
+
+body.mode-portrait .lb-cta-icon {
+  width: 8px;
+  height: 8px;
+}
+
+body.mode-portrait .middle-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 0 4px;
+}
+
+body.mode-portrait .carousel-column {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+body.mode-portrait .carousel-stage {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+
+body.mode-portrait .tour-card {
+  width: min(86vw, 344px);
+  height: auto;
+  max-height: 44dvh;
+  aspect-ratio: 760 / 468;
+}
+
+body.mode-portrait .tour-card__sprite-tab span {
+  font-size: clamp(0.68rem, 3.2vw, 0.86rem);
+}
+
+body.mode-portrait .tour-card__sprite-stats {
+  font-size: clamp(0.58rem, 2.5vw, 0.72rem);
+}
+
+body.mode-portrait .tour-card__sprite-fee {
+  font-size: clamp(0.56rem, 2.4vw, 0.7rem);
+}
+
+body.mode-portrait .equip-panel {
+  width: min(94vw, 380px);
+  height: 76px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 14px 12px 6px;
+}
+
+body.mode-portrait .equip-panel__header {
+  font-size: 0.56rem;
+  top: 2px;
+  padding: 1px 10px;
+}
+
+body.mode-portrait .equip-panel__body {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0;
+}
+
+body.mode-portrait .equip-panel__rifle-wrap {
+  width: 106px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+body.mode-portrait .equip-panel__rifle {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+body.mode-portrait .equip-panel__name {
+  font-size: 0.76rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+body.mode-portrait .equip-panel__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: auto;
+}
+
+body.mode-portrait .equip-stat {
+  font-size: 0.56rem;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+body.mode-portrait .bottom-chassis {
+  height: 46px;
+  flex-shrink: 0;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+}
+
+body.mode-portrait .bottom-chassis__spacer {
+  display: none;
+}
+
+body.mode-portrait .chest-dock-container {
+  width: 100%;
+  max-width: 100%;
+  height: 40px;
+  padding: 2px 4px;
+  gap: 4px;
+}
+
+body.mode-portrait .chest-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+}
+
+body.mode-portrait .chest-slot__title {
+  font-size: 0.44rem;
+}
+
+body.mode-portrait .chest-slot__timer {
+  font-size: 0.5rem;
+}
+
+body.mode-portrait .chest-slot__label {
+  font-size: 0.48rem;
+}
+
+/* --- 14B. Portrait Armory & 3D Inspector --- */
+body.mode-portrait .armory-screen {
+  display: none;
+  flex-direction: column;
+}
+
+body.mode-portrait .armory-screen.is-open {
+  display: flex;
+}
+
+body.mode-portrait .armory-topbar {
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+body.mode-portrait .armory-back-btn {
+  width: 30px;
+  height: 30px;
+}
+
+body.mode-portrait .armory-test-btn {
+  height: 28px;
+  padding: 0 7px;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+}
+
+body.mode-portrait .armory-header-crest {
+  height: 34px;
+  min-width: 96px;
+  flex: 0 1 auto;
+}
+
+body.mode-portrait .armory-header-crest__title {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+body.mode-portrait .armory-topbar__right {
+  gap: 3px;
+}
+
+body.mode-portrait .armory-currency {
+  height: 24px;
+  padding: 0 5px;
+  font-size: 0.66rem;
+  gap: 3px;
+}
+
+body.mode-portrait .armory-icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+body.mode-portrait .armory-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px 8px 6px;
+  width: 100%;
+}
+
+body.mode-portrait .armory-tab {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+}
+
+body.mode-portrait .armory-tab__label {
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+}
+
+body.mode-portrait .armory-grid-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 10px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+body.mode-portrait .armory-grid {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  body.mode-portrait .armory-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+body.mode-portrait .armory-card {
+  width: 100%;
+  height: auto;
+  min-height: 224px;
+  aspect-ratio: 440 / 260;
+}
+
+body.mode-portrait .armory-card__name {
+  font-size: 0.86rem;
+}
+
+body.mode-portrait .armory-card__power strong {
+  font-size: 0.82rem;
+}
+
+body.mode-portrait .armory-card__tray {
+  grid-template-columns: 1.4fr 1fr;
+  gap: 6px;
+  padding: 4px 6px;
+}
+
+body.mode-portrait .armory-stat-row__k {
+  font-size: 0.5rem;
+}
+
+body.mode-portrait .armory-seg {
+  width: 5px;
+  height: 7px;
+}
+
+body.mode-portrait .armory-btn {
+  height: 26px;
+  font-size: 0.58rem;
+  padding: 0 4px;
+}
+
+body.mode-portrait .armory-inspect-modal .inspect-panel {
+  width: 92vw;
+  max-width: 420px;
+  height: min(82dvh, 620px);
+  display: flex;
+  flex-direction: column;
+}
+
+body.mode-portrait .inspect-3d-wrap {
+  flex: 1 1 auto;
+  min-height: 240px;
+  height: auto;
+}
+
+body.mode-portrait .inspect-stats {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+/* --- 14C. Portrait Hunt Screen --- */
+body.mode-portrait .hunt-pvp-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 5px;
+  row-gap: 6px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+}
+
+body.mode-portrait .pvp-card {
+  min-width: 0;
+  padding: 4px 6px;
+}
+
+body.mode-portrait .pvp-card--player {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+body.mode-portrait .pvp-card__name {
+  font-size: 0.62rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.mode-portrait .pvp-card__score {
+  font-size: 0.96rem;
+}
+
+body.mode-portrait .pvp-card__meta {
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+body.mode-portrait .pvp-pip {
+  width: 6px;
+  height: 11px;
+}
+
+body.mode-portrait .pvp-ammo-tag,
+body.mode-portrait .pvp-rival-tag {
+  font-size: 0.5rem;
+}
+
+body.mode-portrait .pvp-center {
+  grid-row: 1;
+  grid-column: 2;
+  padding: 4px 7px;
+  min-width: 82px;
+}
+
+body.mode-portrait .pvp-round {
+  font-size: 0.68rem;
+}
+
+body.mode-portrait .pvp-vs {
+  font-size: 0.48rem;
+  padding: 1px 4px;
+}
+
+body.mode-portrait .pvp-center__bot {
+  flex-direction: column;
+  gap: 0;
+}
+
+body.mode-portrait .pvp-range {
+  font-size: 0.66rem;
+}
+
+body.mode-portrait .pvp-spot {
+  font-size: 0.44rem;
+  max-width: 86px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.mode-portrait .pvp-right-cluster {
+  display: contents;
+}
+
+body.mode-portrait .pvp-card--rival {
+  grid-row: 1;
+  grid-column: 3;
+  width: 100%;
+  pointer-events: auto;
+}
+
+body.mode-portrait #btn-hunt-quality {
+  grid-row: 2;
+  grid-column: 1 / 3;
+  justify-self: start;
+  pointer-events: auto;
+}
+
+body.mode-portrait #btn-hunt-exit {
+  grid-row: 2;
+  grid-column: 3;
+  justify-self: end;
+  margin-right: 32px;
+  pointer-events: auto;
+}
+
+body.mode-portrait #btn-hunt-fullscreen {
+  grid-row: 2;
+  grid-column: 3;
+  justify-self: end;
+  pointer-events: auto;
+}
+
+body.mode-portrait .pvp-quality-btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 0.56rem;
+}
+
+body.mode-portrait .pvp-icon-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 0.82rem;
+}
+
+body.mode-portrait .hunt-scope-svg {
+  width: min(84vw, 46dvh);
+  height: min(84vw, 46dvh);
+}
+
+body.mode-portrait .hunt-scope-mask {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0) 34%,
+    rgba(0, 0, 0, 0.35) 39%,
+    rgba(0, 0, 0, 0.96) 43%,
+    #000000 47%,
+    #000000 100%
+  );
+}
+
+body.mode-portrait .hunt-zoom-pill {
+  bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+}
+
+body.mode-portrait .hunt-controls-right {
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  gap: 12px;
+}
+
+body.mode-portrait .hunt-ctrl-btn--scope {
+  width: 62px;
+  height: 62px;
+  font-size: 0.62rem;
+}
+
+body.mode-portrait .hunt-ctrl-btn--fire {
+  width: 76px;
+  height: 76px;
+  font-size: 0.64rem;
+}
+
+body.mode-portrait .hunt-weapon-badge {
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  max-width: 54vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.58rem;
+  padding: 4px 8px;
+}
+
+body.mode-portrait .xray-card {
+  max-width: 92vw;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 12px;
+}
+
+body.mode-portrait .xray-svg {
+  max-height: 138px;
+}
+
+body.mode-portrait .hr-panel {
+  width: 92vw;
+  max-width: 390px;
+  padding: 14px;
+}
+
+body.mode-portrait .hr-stats-grid {
+  grid-template-columns: repeat(2, 1fr);
+}

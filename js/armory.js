@@ -691,12 +691,14 @@
     var procRifle = buildProceduralInspectorRifle(weapon);
     inspPivot.add(procRifle);
 
+    var isPortraitInsp = (w / h) < 1.0;
+    var baseInspDist = isPortraitInsp ? (1.65 * 1.35) : 1.65;
     inspYaw = 0.28;
     inspTargetYaw = 0.28;
     inspPitch = 0.1;
     inspTargetPitch = 0.1;
-    inspDist = 1.65;
-    inspTargetDist = 1.65;
+    inspDist = baseInspDist;
+    inspTargetDist = baseInspDist;
     inspAutoSpin = true;
     inspLastMs = 0;
     inspectorActive = true;
@@ -848,7 +850,10 @@
     if (zoomOutBtn) {
       zoomOutBtn.addEventListener('click', function () {
         audioCall('playClick');
-        inspTargetDist = Math.min(3.2, inspTargetDist + 0.25);
+        var cw = inspectCanvasHost ? (inspectCanvasHost.clientWidth || 1) : 1;
+        var ch = inspectCanvasHost ? (inspectCanvasHost.clientHeight || 1) : 1;
+        var maxDist = (cw / ch) < 1.0 ? 3.8 : 3.2;
+        inspTargetDist = Math.min(maxDist, inspTargetDist + 0.25);
       });
     }
 

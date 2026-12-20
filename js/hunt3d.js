@@ -12,6 +12,14 @@
   var TOTAL_ROUNDS = 3;
   var SHOTS_PER_ROUND = 3;
   var HIP_FOV = 56.0;
+  var HIP_FOV_LANDSCAPE = 56.0;
+  var HIP_FOV_PORTRAIT = 58.0;
+  var isPortraitAspect = false;
+  var activeHipFov = HIP_FOV_LANDSCAPE;
+  var rifleBaseX = 0.38;
+  var rifleBaseY = -0.33;
+  var rifleBaseZ = -0.60;
+  var rifleBaseRotY = 0.06;
   var BOLT_COOLDOWN = 0.95;
   var CALM_ALERT_TIME = 14.0;
   var FOCUS_DRAIN_RATE = 0.16;
@@ -2082,8 +2090,8 @@
 
   function buildProceduralRifle() {
     var grp = new THREE.Group();
-    grp.position.set(0.38, -0.33, -0.60);
-    grp.rotation.set(0, 0.06, 0);
+    grp.position.set(rifleBaseX, rifleBaseY, rifleBaseZ);
+    grp.rotation.set(0, rifleBaseRotY, 0);
     var walnutMat = new THREE.MeshStandardMaterial({ color: 0x4b2e19, roughness: 0.72, metalness: 0.05 });
     var steelMat = new THREE.MeshStandardMaterial({ color: 0x262c33, roughness: 0.36, metalness: 0.78 });
     var stock = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.095, 0.62), walnutMat);
@@ -2255,6 +2263,29 @@
     }
   }
 
+  function updateAspectFraming(w, h) {
+    isPortraitAspect = (w / Math.max(1, h)) < 1.0;
+    activeHipFov = isPortraitAspect ? HIP_FOV_PORTRAIT : HIP_FOV_LANDSCAPE;
+    if (isPortraitAspect) {
+      rifleBaseX = 0.22;
+      rifleBaseY = -0.42;
+      rifleBaseZ = -0.64;
+      rifleBaseRotY = 0.14;
+    } else {
+      rifleBaseX = 0.38;
+      rifleBaseY = -0.33;
+      rifleBaseZ = -0.60;
+      rifleBaseRotY = 0.06;
+    }
+    if (isScoped) {
+      var zl = (currentWeapon && currentWeapon.zoomLevels[zoomIndex]) || 4;
+      var scopeBase = isPortraitAspect ? 62.0 : 54.0;
+      targetFov = clamp(scopeBase / zl, 4.2, 24.0);
+    } else {
+      targetFov = activeHipFov;
+    }
+  }
+
   function setScopedState(nextScoped) {
     if (!isActive || isEnding || phase !== 'active') return;
     if (isScoped === nextScoped) return;
@@ -2264,9 +2295,10 @@
     if (rifleGroup) rifleGroup.visible = !isScoped;
     if (isScoped) {
       var zl = (currentWeapon && currentWeapon.zoomLevels[zoomIndex]) || 4;
-      targetFov = clamp(54.0 / zl, 3.8, 22.0);
+      var scopeBase = isPortraitAspect ? 62.0 : 54.0;
+      targetFov = clamp(scopeBase / zl, 4.2, 24.0);
     } else {
-      targetFov = HIP_FOV;
+      targetFov = activeHipFov;
     }
     audioCall('playScopeToggle');
     syncHud();
@@ -2276,7 +2308,8 @@
     if (!isActive || !isScoped || !currentWeapon) return;
     zoomIndex = (zoomIndex + 1) % currentWeapon.zoomLevels.length;
     var zl = currentWeapon.zoomLevels[zoomIndex] || 4;
-    targetFov = clamp(54.0 / zl, 3.8, 22.0);
+    var scopeBase = isPortraitAspect ? 62.0 : 54.0;
+    targetFov = clamp(scopeBase / zl, 4.2, 24.0);
     audioCall('playScopeToggle');
     syncHud();
   }
@@ -2411,7 +2444,7 @@
       if (screenEl) screenEl.classList.remove('is-scoped');
       if (scopeBtn) scopeBtn.classList.remove('is-active');
       if (rifleGroup) rifleGroup.visible = true;
-      targetFov = HIP_FOV;
+      targetFov = activeHipFov;
     }
     tallyRivalRound();
     showTurnBanner('RONDA ' + roundIndex, '¡PRESA ESCAPADA!', '0 PTS', true);
@@ -2845,8 +2878,8 @@
     if (rifleGroup && rifleGroup.visible) {
       rifleBobX = Math.sin(swayTime * 1.2) * 0.006;
       rifleBobY = Math.cos(swayTime * 1.8) * 0.006 - recoilKick * 0.04;
-      rifleGroup.position.set(0.38 + rifleBobX, -0.33 + rifleBobY, -0.60 + recoilKick * 0.08);
-      rifleGroup.rotation.set(recoilKick * 0.14, 0.06, 0);
+      rifleGroup.position.set(rifleBaseX + rifleBobX, rifleBaseY + rifleBobY, rifleBaseZ + recoilKick * 0.08);
+      rifleGroup.rotation.set(recoilKick * 0.14, rifleBaseRotY, 0);
       if (boltHandleMesh) {
         boltSlide = boltTimer > 0 ? Math.sin(Math.min(1, boltTimer / BOLT_COOLDOWN) * Math.PI) : 0;
         boltHandleMesh.position.z = 0.09 + boltSlide * 0.09;
@@ -2931,7 +2964,8 @@
     var dyMove = e.clientY - lastPtrY;
     lastPtrX = e.clientX;
     lastPtrY = e.clientY;
-    var sens = 0.0038 * (currentFov / HIP_FOV);
+    var baseSens = isPortraitAspect ? 0.0046 : 0.0038;
+    var sens = baseSens * (currentFov / activeHipFov);
     yaw = clamp(yaw - dxMove * sens, minYaw, maxYaw);
     pitch = clamp(pitch - dyMove * sens, minPitch, maxPitch);
   }
@@ -2946,7 +2980,9 @@
     var w = Math.max(1, window.innerWidth || 1);
     var h = Math.max(1, window.innerHeight || 1);
     var preset = getQualityPreset();
+    updateAspectFraming(w, h);
     camera.aspect = w / h;
+    camera.fov = currentFov;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.pixelRatio));
     renderer.setSize(w, h, false);
@@ -3221,6 +3257,9 @@
     initScratchObjects();
     var w = Math.max(1, window.innerWidth || 1);
     var h = Math.max(1, window.innerHeight || 1);
+    updateAspectFraming(w, h);
+    currentFov = activeHipFov;
+    targetFov = activeHipFov;
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.pixelRatio));
@@ -3237,7 +3276,7 @@
     scene.background = new THREE.Color(currentSpot.fogColor);
     scene.fog = new THREE.Fog(currentSpot.fogColor, 52, 165);
 
-    camera = new THREE.PerspectiveCamera(HIP_FOV, w / h, 0.1, 320);
+    camera = new THREE.PerspectiveCamera(activeHipFov, w / h, 0.1, 320);
     scene.add(camera);
 
     scene.add(createSkyDome(currentSpot.sunPos));

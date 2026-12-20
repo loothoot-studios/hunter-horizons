@@ -1,5 +1,11 @@
+window.HH_ORIENTATION_MODE = 'portrait'; // switch back to 'landscape' when ready
+
 (function (window, document) {
   'use strict';
+
+  function isPortraitMode() {
+    return window.HH_ORIENTATION_MODE === 'portrait';
+  }
 
   var toastTimerId = null;
   var mmTimerId = null;
@@ -306,7 +312,8 @@
     }
 
     try {
-      await window.screen?.orientation?.lock?.('landscape')?.catch?.(function () {});
+      var targetOrientation = isPortraitMode() ? 'portrait' : 'landscape';
+      await window.screen?.orientation?.lock?.(targetOrientation)?.catch?.(function () {});
     } catch (e) {
       // Orientation lock unsupported on this browser
     }
@@ -314,7 +321,9 @@
     syncFullscreenButton();
 
     if (!entered && !isFullscreenActive()) {
-      showToast('Activa pantalla completa desde el menú o gira el celular');
+      showToast(isPortraitMode()
+        ? 'Activa pantalla completa desde el menú del navegador'
+        : 'Activa pantalla completa desde el menú o gira el celular');
     }
   }
 
@@ -583,6 +592,14 @@
   }
 
   function initApp() {
+    var portrait = isPortraitMode();
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('mode-portrait', portrait);
+    }
+    if (document.body) {
+      document.body.classList.toggle('mode-portrait', portrait);
+    }
+
     if (window.PlayerStorage && typeof window.PlayerStorage.load === 'function') {
       playerState = window.PlayerStorage.load();
       window.PlayerStorage.syncTours(playerState);
