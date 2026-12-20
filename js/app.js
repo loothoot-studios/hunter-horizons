@@ -367,14 +367,31 @@
       showToast('Armería cargando...');
       return;
     }
+    var prevUnlockedCount = 0;
+    if (window.TOURS_DATA) {
+      for (var ti = 0; ti < window.TOURS_DATA.length; ti++) {
+        if (window.TOURS_DATA[ti].unlocked) prevUnlockedCount += 1;
+      }
+    }
     window.Armory.open(initialTab, playerState, {
       onStateChange: function (nextState) {
         playerState = nextState;
-        syncLobbyUI(false);
+        if (window.PlayerStorage && typeof window.PlayerStorage.syncTours === 'function') {
+          window.PlayerStorage.syncTours(playerState);
+        }
+        var curUnlockedCount = 0;
+        if (window.TOURS_DATA) {
+          for (var ci = 0; ci < window.TOURS_DATA.length; ci++) {
+            if (window.TOURS_DATA[ci].unlocked) curUnlockedCount += 1;
+          }
+        }
+        var changed = curUnlockedCount !== prevUnlockedCount;
+        prevUnlockedCount = curUnlockedCount;
+        syncLobbyUI(changed);
       },
       onClose: function (finalState) {
         if (finalState) playerState = finalState;
-        syncLobbyUI(false);
+        syncLobbyUI(true);
       },
       onToast: showToast
     });

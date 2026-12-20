@@ -523,7 +523,8 @@ window.RESERVAS_DATA = window.TOURS_DATA;
         magnum: 0
       },
       ammoBasic: 34,
-      reservaProgress: { '1': 5 }
+      reservaProgress: { '1': 5 },
+      graphicsQuality: 'original'
     };
   }
 
@@ -631,6 +632,11 @@ window.RESERVAS_DATA = window.TOURS_DATA;
       ? raw.equippedAmmoId
       : def.equippedAmmoId;
 
+    var validQualities = { original: true, alta: true, fluido: true };
+    var gfxQuality = (typeof raw.graphicsQuality === 'string' && validQualities[raw.graphicsQuality])
+      ? raw.graphicsQuality
+      : def.graphicsQuality;
+
     return {
       coins: toFiniteInt(raw.coins, def.coins, 0),
       gems: toFiniteInt(raw.gems, def.gems, 0),
@@ -641,7 +647,8 @@ window.RESERVAS_DATA = window.TOURS_DATA;
       equippedAmmoId: equippedAmmo,
       ammoStock: stockMap,
       ammoBasic: stockMap.basica,
-      reservaProgress: progressMap
+      reservaProgress: progressMap,
+      graphicsQuality: gfxQuality
     };
   }
 
@@ -900,6 +907,44 @@ window.RESERVAS_DATA = window.TOURS_DATA;
     };
   }
 
+  function setGraphicsQuality(state, quality) {
+    var s = typeof state === 'string' ? load() : sanitizeState(state);
+    var q = typeof state === 'string' ? state : quality;
+    var valid = { original: true, alta: true, fluido: true };
+    s.graphicsQuality = (typeof q === 'string' && valid[q]) ? q : 'original';
+    s = save(s);
+    return { ok: true, quality: s.graphicsQuality, state: s };
+  }
+
+  function grantTestPack(state) {
+    var s = state ? sanitizeState(state) : load();
+    s.coins += 5000;
+    s.gems += 20;
+    s.rankPoints = Math.max(s.rankPoints, 15);
+
+    var allWeapons = ['m40_hunter', 'marlin_336', 'remington_700', 'browning_xbolt'];
+    for (var i = 0; i < allWeapons.length; i++) {
+      var wid = allWeapons[i];
+      if (s.ownedWeapons.indexOf(wid) === -1) {
+        s.ownedWeapons.push(wid);
+      }
+      if (!s.weaponLevels[wid]) {
+        s.weaponLevels[wid] = 1;
+      }
+    }
+
+    var allAmmo = ['basica', 'punta_hueca', 'perforante', 'magnum'];
+    for (var j = 0; j < allAmmo.length; j++) {
+      var aid = allAmmo[j];
+      s.ammoStock[aid] = Math.max(s.ammoStock[aid] || 0, 50);
+    }
+    s.ammoBasic = s.ammoStock.basica;
+
+    s = save(s);
+    syncTours(s);
+    return { ok: true, state: s };
+  }
+
   global.PlayerStorage = {
     SAVE_KEY: SAVE_KEY,
     createDefaultState: createDefaultState,
@@ -918,6 +963,8 @@ window.RESERVAS_DATA = window.TOURS_DATA;
     equipAmmo: equipAmmo,
     buyAmmoPack: buyAmmoPack,
     syncTours: syncTours,
-    recordHuntResult: recordHuntResult
+    recordHuntResult: recordHuntResult,
+    setGraphicsQuality: setGraphicsQuality,
+    grantTestPack: grantTestPack
   };
 })(typeof window !== 'undefined' ? window : this);

@@ -34,6 +34,7 @@
   var coinsEl = null;
   var gemsEl = null;
   var backBtn = null;
+  var testPackBtn = null;
   var tabEls = [];
   var inspectModalEl = null;
   var inspectBackdropEl = null;
@@ -156,6 +157,7 @@
     coinsEl = document.getElementById('armory-coins-val');
     gemsEl = document.getElementById('armory-gems-val');
     backBtn = document.getElementById('btn-armory-back');
+    testPackBtn = document.getElementById('btn-armory-test-pack');
     tabEls = Array.prototype.slice.call(document.querySelectorAll('[data-armory-tab]'));
 
     inspectModalEl = document.getElementById('armory-inspect-modal');
@@ -790,6 +792,21 @@
       backBtn.addEventListener('click', function () {
         audioCall('playClick');
         close();
+      });
+    }
+
+    if (testPackBtn) {
+      testPackBtn.addEventListener('click', function () {
+        if (!window.PlayerStorage || typeof window.PlayerStorage.grantTestPack !== 'function') return;
+        var res = window.PlayerStorage.grantTestPack(currentState);
+        if (window.AudioFX && typeof window.AudioFX.playScoreTally === 'function') {
+          window.AudioFX.playScoreTally();
+        } else {
+          audioCall('playClick');
+        }
+        notifyStateChange(res.state);
+        renderGrid();
+        notifyToast('PACK TEST: +5,000 MONEDAS • RIFLES CRESTFIELD • RESERVA 2 • MUNICIÓN x50');
       });
     }
 
